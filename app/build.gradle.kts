@@ -66,4 +66,7 @@ dependencies {
     // hilt
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
+
+    // extended compose icons
+    implementation(libs.androidx.material.icons.extended)
 }
