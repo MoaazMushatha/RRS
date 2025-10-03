@@ -38,7 +38,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -80,8 +82,9 @@ fun LoginScreen(
                     )
                     .clip(CircleShape)
                     .background(
-                        color = RrsOrange,
-                        shape = CircleShape
+                        brush = Brush.verticalGradient(
+                            colors = listOf(RrsOrange, Color.Transparent)
+                        )
                     )
             )
 
@@ -93,8 +96,19 @@ fun LoginScreen(
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
                 Image(
-                    painter = painterResource(R.drawable.ic_launcher_foreground),
-                    contentDescription = null
+                    painter = painterResource(R.drawable.reach_logo),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(200.dp)
+                        .shadow(
+                            elevation = 16.dp,
+                            shape = CircleShape
+                        )
+                        .background(
+                            color = Color(0xFFF6F2EC),
+                            shape = CircleShape
+                        )
                 )
 
                 Column(modifier = Modifier.fillMaxWidth()) {
