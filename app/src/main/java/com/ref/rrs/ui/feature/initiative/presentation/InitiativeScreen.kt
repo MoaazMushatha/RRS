@@ -1,11 +1,6 @@
 package com.ref.rrs.ui.feature.initiative.presentation
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,20 +10,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButtonDefaults.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,17 +28,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.ref.rrs.ui.theme.RRSTheme
-import com.ref.rrs.ui.theme.RrsGray700
-import com.ref.rrs.ui.theme.RrsGray900
-import com.ref.rrs.ui.theme.RrsOrangeDark
 import com.ref.rrs.R
+import com.ref.rrs.ui.feature.initiative.domain.model.Availability
+import com.ref.rrs.ui.feature.initiative.domain.model.Initiative
+import com.ref.rrs.ui.feature.initiative.domain.model.TeamMember
 import com.ref.rrs.ui.feature.initiative.presentation.components.HorizontalStepper
 import com.ref.rrs.ui.feature.initiative.presentation.components.Step
 import com.ref.rrs.ui.feature.initiative.presentation.components.StepStatus
@@ -59,10 +43,14 @@ import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_b
 import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_coordinating_screen.InitiativeCoordinatingScreen
 import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_execution_screen.InitiativeExecutionScreen
 import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_report_screen.InitiativeReportScreen
+import com.ref.rrs.ui.theme.RRSTheme
+import com.ref.rrs.ui.theme.RrsGray700
+import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
+//region InitiativeScreen Composable
 @Composable
 fun InitiativeScreen(
     modifier: Modifier = Modifier
@@ -97,7 +85,7 @@ fun InitiativeScreen(
         selectedIndex = if(currentStepIndex < 0) 0 else currentStepIndex
     }
 
-    val pagerState = rememberPagerState(initialPage = selectedIndex, pageCount = { steps.size })
+    val pagerState = rememberPagerState(pageCount = { steps.size })
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(selectedIndex) {
@@ -130,13 +118,11 @@ fun InitiativeScreen(
                 selectedIndex = selectedIndex,
                 onSelectedIndexChange = { selectedIndex = it }
             )
-
             Spacer(
                 modifier = Modifier
                     .height(1.dp)
                     .background(MaterialTheme.colorScheme.outline)
             )
-
             HorizontalPager(
                 state = pagerState,
                 modifier = Modifier
@@ -144,14 +130,41 @@ fun InitiativeScreen(
                     .fillMaxWidth()
             ) { page ->
                 when (page) {
-                    0 -> InitiativeBornScreen()
+                    0 -> InitiativeBornScreen(
+                        initiative = Initiative(
+                            title = "Emergency Food Distribution - North Gaza",
+                            description = SAMPLE_DESCRIPTION,
+                            origin = "Outer Office (USA)",
+                            requestor = "Relief Fund Org",
+                            date = "15 Sep 2025",
+                            members = listOf(
+                                TeamMember(
+                                    name = "Aisha Al-Masri",
+                                    role = "Field Coordinator",
+                                    image = R.drawable.reach_logo,
+                                    availability = Availability.Available
+                                ),
+                                TeamMember(
+                                    name = "Yousef N.",
+                                    role = "Project Coordinator",
+                                    image = R.drawable.reach_logo,
+                                    availability = Availability.Busy,
+                                ),
+                                TeamMember(
+                                    name = "Samar H.",
+                                    role = "Photographer",
+                                    image = R.drawable.reach_logo,
+                                    availability = Availability.Offline,
+                                )
+                            )
+                        )
+                    )
                     1 -> InitiativeCoordinatingScreen()
                     2 -> InitiativeExecutionScreen()
                     3 -> InitiativeReportScreen()
                     else -> Box(modifier = Modifier.fillMaxSize())
                 }
             }
-
             BottomStageNavigation(
                 currentIndex = selectedIndex,
                 total = steps.size,
@@ -174,7 +187,9 @@ fun InitiativeScreen(
         }
     }
 }
+//endregion
 
+//region BottomStageNavigation Composable
 @Composable
 private fun BottomStageNavigation(
     currentIndex: Int,
@@ -229,7 +244,16 @@ private fun BottomStageNavigation(
         }
     }
 }
+//endregion
 
+//region Constants
+private const val SAMPLE_DESCRIPTION =
+    "This request asks to distribute emergency food baskets to displaced families in the northern neighborhoods. " +
+            "It includes a list of required supplies (rice, flour, oil), target beneficiary groups, estimated cost, suggested transportation plan and suggested media coverage. " +
+            "Please review attached contracts and provide approval so the project coordinator can start procurement and logistics. This description is intentionally long to show the expandable behavior."
+//endregion
+
+//region Previews
 @Preview(showSystemUi = true)
 @Composable
 private fun InitiativeScreenPreview() {
@@ -237,3 +261,4 @@ private fun InitiativeScreenPreview() {
         InitiativeScreen()
     }
 }
+//endregion
