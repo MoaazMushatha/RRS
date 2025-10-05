@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_report_screen
+package com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_execution_screen
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,20 +9,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 
 @Composable
-fun InitiativeReportScreen(modifier: Modifier = Modifier) {
+fun InitiativeExecutionScreen(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = "Initiative Report"
+            text = "Initiative Execution"
         )
     }
 }
 
 @Preview
 @Composable
-private fun PreviewInitiativeReportScreen() {
+private fun PreviewInitiativeExecutionScreen() {
 
 }

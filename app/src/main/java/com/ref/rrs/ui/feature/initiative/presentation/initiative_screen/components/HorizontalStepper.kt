@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.initiative.presentation.components
+package com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

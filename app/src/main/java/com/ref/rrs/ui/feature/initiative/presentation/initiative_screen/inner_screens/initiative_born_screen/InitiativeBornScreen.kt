@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_born_screen
+package com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -41,8 +41,7 @@ import com.ref.rrs.R
 import com.ref.rrs.ui.feature.initiative.domain.model.Availability
 import com.ref.rrs.ui.feature.initiative.domain.model.Initiative
 import com.ref.rrs.ui.feature.initiative.domain.model.TeamMember
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_born_screen.SAMPLE_DESCRIPTION
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_born_screen.components.TeamMemberList
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen.components.TeamMemberList
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900

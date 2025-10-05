@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_coordinating_screen.components
+package com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

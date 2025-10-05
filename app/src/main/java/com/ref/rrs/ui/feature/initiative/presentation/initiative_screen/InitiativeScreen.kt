@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.initiative.presentation
+package com.ref.rrs.ui.feature.initiative.presentation.initiative_screen
 
 import android.app.Activity
 import androidx.compose.foundation.background
@@ -35,7 +35,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -44,13 +43,13 @@ import com.ref.rrs.R
 import com.ref.rrs.ui.feature.initiative.domain.model.Availability
 import com.ref.rrs.ui.feature.initiative.domain.model.Initiative
 import com.ref.rrs.ui.feature.initiative.domain.model.TeamMember
-import com.ref.rrs.ui.feature.initiative.presentation.components.HorizontalStepper
-import com.ref.rrs.ui.feature.initiative.presentation.components.Step
-import com.ref.rrs.ui.feature.initiative.presentation.components.StepStatus
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_born_screen.InitiativeBornScreen
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_coordinating_screen.InitiativeCoordinatingScreen
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_execution_screen.InitiativeExecutionScreen
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_report_screen.InitiativeReportScreen
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.components.HorizontalStepper
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.components.Step
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.components.StepStatus
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen.InitiativeBornScreen
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.InitiativeCoordinatingScreen
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_execution_screen.InitiativeExecutionScreen
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_report_screen.InitiativeReportScreen
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900

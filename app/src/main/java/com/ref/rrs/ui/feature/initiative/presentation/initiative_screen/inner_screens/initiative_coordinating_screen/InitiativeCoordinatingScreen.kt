@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_coordinating_screen
+package com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -38,10 +38,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ref.rrs.R
 import com.ref.rrs.ui.feature.initiative.domain.model.CoordinatingNote
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_coordinating_screen.components.ActionCard
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_coordinating_screen.components.CoordinatingNoteCard
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_coordinating_screen.components.DonutProgress
-import com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_coordinating_screen.components.StatPill
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.components.ActionCard
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.components.CoordinatingNoteCard
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.components.DonutProgress
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.components.StatPill
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900

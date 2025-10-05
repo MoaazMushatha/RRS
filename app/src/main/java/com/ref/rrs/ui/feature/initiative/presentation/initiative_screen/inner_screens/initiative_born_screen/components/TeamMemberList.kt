@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.initiative.presentation.inner_screens.initiative_born_screen.components
+package com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen.components
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -43,7 +43,6 @@ import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
-import com.ref.rrs.ui.theme.RrsOrangeDark
 import kotlin.collections.forEach
 
 //region TeamMemberCard Composable
