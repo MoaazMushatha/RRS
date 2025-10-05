@@ -161,20 +161,6 @@ fun TeamMemberCard(
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 IconButton(
-                    onClick = { onMessage(member) },
-                    modifier = Modifier
-                        .size(30.dp)
-                        .semantics { contentDescription = "Message ${member.name}" },
-                    shape = CircleShape
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_chat),
-                        contentDescription = null,
-                        tint = RrsOrangeDark
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                IconButton(
                     onClick = { onMore(member) },
                     modifier = Modifier
                         .size(30.dp)
