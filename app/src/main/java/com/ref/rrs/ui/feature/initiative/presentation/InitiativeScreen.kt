@@ -1,5 +1,6 @@
 package com.ref.rrs.ui.feature.initiative.presentation
 
+import android.app.Activity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +21,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -29,9 +31,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowInsetsControllerCompat
 import com.ref.rrs.R
 import com.ref.rrs.ui.feature.initiative.domain.model.Availability
 import com.ref.rrs.ui.feature.initiative.domain.model.Initiative
@@ -55,6 +60,9 @@ import kotlinx.coroutines.launch
 fun InitiativeScreen(
     modifier: Modifier = Modifier
 ) {
+    SetStatusBarColor(color = Color(0xFFF6F2EC))
+    SetNavigationBarColor(color = Color(0xFFEFEADF))
+
     var selectedIndex by remember { mutableIntStateOf(0) }
 
     val steps = listOf(
@@ -85,7 +93,7 @@ fun InitiativeScreen(
         selectedIndex = if(currentStepIndex < 0) 0 else currentStepIndex
     }
 
-    val pagerState = rememberPagerState(pageCount = { steps.size })
+    val pagerState = rememberPagerState(initialPage = selectedIndex, pageCount = { steps.size })
     val coroutineScope = rememberCoroutineScope()
 
     LaunchedEffect(selectedIndex) {
@@ -108,6 +116,17 @@ fun InitiativeScreen(
                 .padding(innerPadding)
                 .padding(top = 24.dp)
         ) {
+            IconButton(
+                onClick = {
+
+                }
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_arrow_backward),
+                    contentDescription = "Go bock"
+                )
+            }
+            Spacer(modifier = Modifier.height(16.dp))
             HorizontalStepper(
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -184,6 +203,34 @@ fun InitiativeScreen(
                     }
                 }
             )
+        }
+    }
+}
+
+@Composable
+private fun SetStatusBarColor(color: Color, darkIcons: Boolean = true) {
+    val view = LocalView.current
+    if(!view.isInEditMode) {
+        val window = (view.context as Activity).window
+        SideEffect { 
+            window.apply {
+                statusBarColor = color.toArgb()
+                WindowInsetsControllerCompat(window, view).isAppearanceLightStatusBars = darkIcons
+            }
+        }
+    }
+}
+
+@Composable
+private fun SetNavigationBarColor(color: Color, darkIcons: Boolean = true) {
+    val view = LocalView.current
+    if(!view.isInEditMode) {
+        val window = (view.context as Activity).window
+        SideEffect {
+            window.apply {
+                navigationBarColor = color.toArgb()
+                WindowInsetsControllerCompat(window, view).isAppearanceLightNavigationBars = darkIcons
+            }
         }
     }
 }
