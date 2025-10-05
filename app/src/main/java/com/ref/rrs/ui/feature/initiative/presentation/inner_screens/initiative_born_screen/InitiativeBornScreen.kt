@@ -128,28 +128,28 @@ fun InitiativeBornScreen(
             shadowElevation = 6.dp
         ) {
             Column(modifier = Modifier.padding(top = 16.dp, start = 16.dp, end = 16.dp)) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    MetaChip(
-                        modifier = Modifier
-                            .weight(1f),
-                        label = "Requested by: ${initiative.requestor}"
-                    )
-                    MetaChip(
-                        modifier = Modifier
-                            .weight(1f),
-                        label = "Origin: ${initiative.origin}"
-                    )
-                }
-                Spacer(modifier = Modifier.height(12.dp))
                 LazyColumn(
                     modifier = modifier
                         .fillMaxWidth()
                         .weight(1f)
                 ) {
                     item {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            MetaChip(
+                                modifier = Modifier
+                                    .weight(1f),
+                                label = "Requested by: ${initiative.requestor}"
+                            )
+                            MetaChip(
+                                modifier = Modifier
+                                    .weight(1f),
+                                label = "Origin: ${initiative.origin}"
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = "Description",
                             style = MaterialTheme.typography.titleMedium,
