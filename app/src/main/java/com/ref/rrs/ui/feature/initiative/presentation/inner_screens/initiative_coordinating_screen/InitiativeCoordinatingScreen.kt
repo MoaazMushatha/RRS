@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -89,13 +90,14 @@ fun InitiativeCoordinatingScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp),
+                .padding(innerPadding),
             contentPadding = PaddingValues(vertical = 16.dp)
         ) {
             item {
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -121,17 +123,22 @@ fun InitiativeCoordinatingScreen(
                             .weight(1f),
                         horizontalAlignment = Alignment.End
                     ) {
-                        StatPill(label = "Beneficiaries", value = "$beneficiaries")
+                        StatPill(
+                            label = "Beneficiaries",
+                            value = "$beneficiaries"
+                        )
                         Spacer(modifier = Modifier.height(6.dp))
-                        StatPill(label = "Volunteers", value = "$volunteers")
+                        StatPill(
+                            label = "Volunteers",
+                            value = "$volunteers"
+                        )
                     }
                 }
-
                 Spacer(modifier = Modifier.height(14.dp))
-
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
                         .shadow(6.dp, RoundedCornerShape(12.dp)),
                     colors = CardDefaults.cardColors(containerColor = Color.White),
                     elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
@@ -140,7 +147,8 @@ fun InitiativeCoordinatingScreen(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(14.dp),
+                            .padding(14.dp)
+                            .padding(horizontal = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -205,9 +213,13 @@ fun InitiativeCoordinatingScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(14.dp))
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         ActionCard(
@@ -231,7 +243,9 @@ fun InitiativeCoordinatingScreen(
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         ActionCard(
@@ -255,17 +269,37 @@ fun InitiativeCoordinatingScreen(
                     }
                 }
                 Spacer(modifier = Modifier.height(14.dp))
-                Text("Recent actions & notes", color = RrsGray900, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = "Recent actions & notes",
+                    color = RrsGray900,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                )
                 Spacer(modifier = Modifier.height(8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyRow(
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     items(sampleQuickNotes) { note ->
-                        QuickNoteCard(note = note)
+                        QuickNoteCard(
+                            note = note
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(18.dp))
-                Text("Recent attachments", color = RrsGray900, fontWeight = FontWeight.SemiBold)
+                Text(
+                    text = "Recent attachments",
+                    color = RrsGray900,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier
+                        .padding(horizontal = 16.dp)
+                )
                 Spacer(modifier = Modifier.height(8.dp))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     items(sampleAttachmentsSmall) { res ->
                         Box(
                             modifier = Modifier
@@ -378,7 +412,10 @@ private fun ActionCard(
 }
 
 @Composable
-private fun StatPill(label: String, value: String) {
+private fun StatPill(
+    label: String,
+    value: String
+) {
     Box(
         modifier = Modifier
             .shadow(4.dp, RoundedCornerShape(12.dp))
@@ -403,38 +440,47 @@ private fun StatPill(label: String, value: String) {
 }
 
 @Composable
-private fun QuickNoteCard(note: QuickNote) {
-    Card(
-        modifier = Modifier
+private fun QuickNoteCard(
+    modifier: Modifier = Modifier,
+    note: QuickNote
+) {
+    Column(
+        modifier = modifier
             .width(220.dp)
-            .height(110.dp)
-            .shadow(6.dp, RoundedCornerShape(10.dp)),
-        shape = RoundedCornerShape(10.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+            .height(200.dp)
+            .shadow(6.dp, RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(
-                note.title,
-                fontWeight = FontWeight.SemiBold,
-                color = RrsGray900,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(note.summary, color = RrsGray700, maxLines = 3, overflow = TextOverflow.Ellipsis)
-            Spacer(modifier = Modifier.height(6.dp))
-            Row(
-                horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+        Text(
+            note.title,
+            fontWeight = FontWeight.SemiBold,
+            color = RrsGray900,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = note.summary,
+            color = RrsGray700,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+        ) {
+            Text(text = note.timeAgo, color = RrsGray700, fontSize = 12.sp)
+            IconButton(
+                onClick = { /* open note actions */ },
+                colors = IconButtonDefaults.iconButtonColors(contentColor = RrsOrange)
             ) {
-                Text(note.timeAgo, color = RrsGray700, fontSize = 12.sp)
-                IconButton(
-                    onClick = { /* open note actions */ },
-                    colors = IconButtonDefaults.iconButtonColors(contentColor = RrsOrange)
-                ) {
-                    Icon(painter = painterResource(R.drawable.ic_more), contentDescription = "more")
-                }
+                Icon(painter = painterResource(R.drawable.ic_more), contentDescription = "more")
             }
         }
     }
