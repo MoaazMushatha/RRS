@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Icon
@@ -34,6 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsControllerCompat
@@ -116,14 +119,27 @@ fun InitiativeScreen(
                 .padding(innerPadding)
                 .padding(top = 24.dp)
         ) {
-            IconButton(
-                onClick = {
-
-                }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_backward),
-                    contentDescription = "Go bock"
+                IconButton(
+                    onClick = {
+
+                    }
+                ) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_backward),
+                        contentDescription = "Go bock"
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(
+                    text = "Dashboard",
+                    color = RrsGray900,
+                    style = MaterialTheme.typography.displaySmall,
+                    fontWeight = FontWeight.Bold
                 )
             }
             Spacer(modifier = Modifier.height(16.dp))
@@ -178,7 +194,12 @@ fun InitiativeScreen(
                             )
                         )
                     )
-                    1 -> InitiativeCoordinatingScreen()
+                    1 -> InitiativeCoordinatingScreen(
+                        onOpenResources = {},
+                        onOpenAttachments = {},
+                        onOpenTransport = {},
+                        onOpenPhotographers = {}
+                    )
                     2 -> InitiativeExecutionScreen()
                     3 -> InitiativeReportScreen()
                     else -> Box(modifier = Modifier.fillMaxSize())
