@@ -138,7 +138,7 @@ fun InitiativeScreen(
                 Text(
                     text = "Dashboard",
                     color = RrsGray900,
-                    style = MaterialTheme.typography.displaySmall,
+                    style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold
                 )
             }
