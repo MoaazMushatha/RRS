@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -86,7 +87,12 @@ fun ActionCard(
                         .background(accent.copy(alpha = 0.12f))
                         .padding(horizontal = 8.dp, vertical = 6.dp)
                 ) {
-                    Text("$count", color = accent, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = "$count",
+                        color = accent,
+                        fontWeight = FontWeight.SemiBold,
+                        style = MaterialTheme.typography.bodySmall
+                    )
                 }
             }
             Column {

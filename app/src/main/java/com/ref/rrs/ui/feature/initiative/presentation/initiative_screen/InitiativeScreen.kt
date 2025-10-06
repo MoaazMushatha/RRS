@@ -49,7 +49,6 @@ import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.componen
 import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen.InitiativeBornScreen
 import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.InitiativeCoordinatingScreen
 import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_execution_screen.InitiativeExecutionScreen
-import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_report_screen.InitiativeReportScreen
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
@@ -210,7 +209,6 @@ fun InitiativeScreen(
                         onOpenBeneficiariesList = {},
                         onOpenPhotographersList = {}
                     )
-                    3 -> InitiativeReportScreen()
                     else -> Box(modifier = Modifier.fillMaxSize())
                 }
             }

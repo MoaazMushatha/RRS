@@ -27,7 +27,7 @@ fun DonutProgress(
     size: Dp = 64.dp,
     stroke: Float = 10f,
     color: Color = RrsOrange,
-    trackColor: Color = Color.LightGray
+    trackColor: Color = RrsOrange.copy(0.2f)
 ) {
     val clamped = percent.coerceIn(0, 100)
     val animated by animateFloatAsState(
@@ -36,7 +36,6 @@ fun DonutProgress(
     )
     Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.size(size)) {
-            val radius = size.toPx() / 2f
             val strokeWidth = stroke
             drawArc(
                 color = trackColor,

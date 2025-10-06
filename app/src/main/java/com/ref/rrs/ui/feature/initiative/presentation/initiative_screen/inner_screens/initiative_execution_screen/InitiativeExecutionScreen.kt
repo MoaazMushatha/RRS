@@ -30,6 +30,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.ref.rrs.R
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_execution_screen.components.DataCard
+import com.ref.rrs.ui.feature.initiative.presentation.initiative_screen.inner_screens.initiative_execution_screen.components.DonutProgress
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
@@ -186,128 +188,8 @@ fun InitiativeExecutionScreen(
     }
 }
 
-/* ---------------- Small reusable components ---------------- */
-
-@Composable
-private fun DataCard(
-    modifier: Modifier = Modifier,
-    title: String,
-    subtitle: String,
-    countText: String,
-    iconRes: Int,
-    accent: Color,
-    onClick: () -> Unit
-) {
-    Card(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(110.dp)
-            .clickable { onClick() }
-            .shadow(6.dp, RoundedCornerShape(12.dp)),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(accent.copy(alpha = 0.98f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(iconRes),
-                        contentDescription = title,
-                        modifier = Modifier.size(26.dp),
-                        tint = Color.White
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = title,
-                        color = RrsGray900,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = subtitle,
-                        color = RrsGray700,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(accent.copy(alpha = 0.12f))
-                    .padding(horizontal = 8.dp, vertical = 6.dp)
-            ) {
-                Text(
-                    text = countText,
-                    color = accent,
-                    fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-        }
-    }
-}
-
-/* Donut progress (keeps same) */
-@Composable
-private fun DonutProgress(
-    percent: Int,
-    size: Dp = 64.dp,
-    stroke: Float = 10f,
-    color: Color = RrsOrange,
-    trackColor: Color = Color.LightGray
-) {
-    val clamped = percent.coerceIn(0, 100)
-    val animated by animateFloatAsState(
-        targetValue = clamped / 100f,
-        animationSpec = tween(900, easing = FastOutSlowInEasing)
-    )
-    Box(modifier = Modifier.size(size), contentAlignment = Alignment.Center) {
-        Canvas(modifier = Modifier.size(size)) {
-            val strokeWidth = stroke
-            drawArc(
-                color = trackColor,
-                startAngle = -90f,
-                sweepAngle = 360f,
-                useCenter = false,
-                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-            )
-            drawArc(
-                color = color,
-                startAngle = -90f,
-                sweepAngle = 360f * animated,
-                useCenter = false,
-                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-            )
-        }
-        Text(
-            "$percent%",
-            fontWeight = FontWeight.Bold,
-            color = RrsGray900,
-            style = MaterialTheme.typography.bodySmall
-        )
-    }
-}
-
 /* ---------------- Preview ---------------- */
-@Preview(showBackground = true, widthDp = 360, heightDp = 900)
+@Preview(showSystemUi = true)
 @Composable
 private fun InitiativeExecutionPreview() {
     InitiativeExecutionScreen(
