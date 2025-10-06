@@ -292,7 +292,11 @@ private val sampleBeneficiaries = List(12) {
             "Gaza City - Market Rd"
         ).random(),
         delivered = (it % 3 == 0),
-        image = R.drawable.reach_logo
+        image = R.drawable.reach_logo,
+        phone = "",
+        altPhone = "",
+        notes = "",
+        deliveredAt = 0L
     )
 }
 
@@ -302,7 +306,11 @@ private val sampleVolunteers = List(8) {
         name = listOf("Aisha", "Yousef", "Samar", "Mona").random(),
         role = listOf("Driver", "Team Lead", "Volunteer").random(),
         status = listOf("On duty", "Driving", "Ready").random(),
-        image = R.drawable.reach_logo
+        image = R.drawable.reach_logo,
+        phone = "",
+        phoneAlt = "",
+        notes = "",
+        assignedMissions = emptyList()
     )
 }
 
@@ -311,7 +319,11 @@ private val samplePhotographers = List(4) {
         id = "p$it",
         name = listOf("Samar", "Rami", "Nada").random(),
         status = listOf("Assigned", "Pending").random(),
-        image = R.drawable.reach_logo
+        image = R.drawable.reach_logo,
+        phone = "",
+        phoneAlt = "",
+        notes = "",
+        attachments = emptyList()
     )
 }
 
