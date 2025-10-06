@@ -82,12 +82,12 @@ fun InitiativeScreen(
             title = "Execution",
             status = StepStatus.Current,
             onClick = { selectedIndex = 2 }
-        ),
+        )/*,
         Step(
             title = "Report",
             status = StepStatus.Coming,
             onClick = { selectedIndex = 3 }
-        )
+        )*/
     )
 
     LaunchedEffect(Unit) {
@@ -199,7 +199,17 @@ fun InitiativeScreen(
                         onOpenTransport = {},
                         onOpenPhotographers = {}
                     )
-                    2 -> InitiativeExecutionScreen()
+                    2 -> InitiativeExecutionScreen(
+                        percentComplete = 37,
+                        beneficiariesCount = 2400,
+                        volunteersCount = 7,
+                        onOpenDistributionChecklist = {},
+                        onOpenReceivingList = {},
+                        onOpenVolunteersList = {},
+                        onOpenMediaGallery = {},
+                        onOpenBeneficiariesList = {},
+                        onOpenPhotographersList = {}
+                    )
                     3 -> InitiativeReportScreen()
                     else -> Box(modifier = Modifier.fillMaxSize())
                 }

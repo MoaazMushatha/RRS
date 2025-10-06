@@ -236,7 +236,7 @@ fun InitiativeCoordinatingScreen(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = "Recent actions & notes",
                     color = RrsGray900,
@@ -246,7 +246,7 @@ fun InitiativeCoordinatingScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 LazyRow(
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(sampleCoordinatingNotes) { note ->
@@ -255,7 +255,7 @@ fun InitiativeCoordinatingScreen(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Text(
                     text = "Recent attachments",
                     color = RrsGray900,
