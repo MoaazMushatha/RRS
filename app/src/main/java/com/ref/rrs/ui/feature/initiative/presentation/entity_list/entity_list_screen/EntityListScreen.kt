@@ -61,7 +61,7 @@ fun <T> EntityListScreen(
     getItemId: (T) -> String,
     getItemTitle: (T) -> String,
     getItemSubtitle: (T) -> String,
-    getItemAvatarRes: (T) -> Int?,
+    getItemImage: (T) -> Int?,
     onItemClick: (T) -> Unit,
     onAdd: () -> Unit,
     onBack: () -> Unit
@@ -181,7 +181,7 @@ fun <T> EntityListScreen(
                         EntityItem(
                             onItemClick,
                             item,
-                            getItemAvatarRes,
+                            getItemImage,
                             getItemTitle,
                             getItemSubtitle
                         )
@@ -212,7 +212,7 @@ fun BeneficiariesListScreen(
         getItemId = { it.id },
         getItemTitle = { it.name },
         getItemSubtitle = { it.address },
-        getItemAvatarRes = { it.image },
+        getItemImage = { it.image },
         onItemClick = { onOpen(it) },
         onAdd = onAdd,
         modifier = modifier,
@@ -240,7 +240,7 @@ fun VolunteersListScreen(
         getItemId = { it.id },
         getItemTitle = { it.name },
         getItemSubtitle = { it.role },
-        getItemAvatarRes = { it.image },
+        getItemImage = { it.image },
         onItemClick = { onOpen(it) },
         onAdd = onAdd,
         modifier = modifier,
@@ -265,7 +265,7 @@ fun PhotographersListScreen(
         getItemId = { it.id },
         getItemTitle = { it.name },
         getItemSubtitle = { it.status },
-        getItemAvatarRes = { it.image },
+        getItemImage = { it.image },
         onItemClick = { onOpen(it) },
         onAdd = onAdd,
         modifier = modifier,

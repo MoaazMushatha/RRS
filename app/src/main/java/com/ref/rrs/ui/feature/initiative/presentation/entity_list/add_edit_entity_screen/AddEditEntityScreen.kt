@@ -84,16 +84,18 @@ private val AVATAR_SIZE = 96.dp
 
 @SuppressLint("UnrememberedMutableState")
 @Composable
-fun AddEditEntityScreen(
+fun <T> AddEditEntityScreen(
     entityType: EntityType,
-    initialBeneficiary: Beneficiary?,
-    initialVolunteer: Volunteer?,
-    initialPhotographer: Photographer?,
+    item: T?,
+//    initialBeneficiary: Beneficiary?,
+//    initialVolunteer: Volunteer?,
+//    initialPhotographer: Photographer?,
     onPickPhoto: () -> Unit,
-    onSaveBeneficiary: (Beneficiary) -> Unit,
-    onSaveVolunteer: (Volunteer) -> Unit,
-    onSavePhotographer: (Photographer) -> Unit,
-    onDelete: (() -> Unit)?,
+    onSave: (T) -> Unit,
+//    onSaveBeneficiary: (Beneficiary) -> Unit,
+//    onSaveVolunteer: (Volunteer) -> Unit,
+//    onSavePhotographer: (Photographer) -> Unit,
+    onDelete:(T) -> Unit,
     onBack: () -> Unit
 ) {
     // -- fields used by all entity types
@@ -123,15 +125,16 @@ fun AddEditEntityScreen(
     val sdf = remember { SimpleDateFormat("dd MMM yyyy", Locale.getDefault()) }
 
     // populate initial values
-    val isEditMode = when (entityType) {
+    /*val isEditMode = when (entityType) {
         EntityType.BENEFICIARY -> initialBeneficiary != null
         EntityType.VOLUNTEER -> initialVolunteer != null
         EntityType.PHOTOGRAPHER -> initialPhotographer != null
-    }
+    }*/
+    val isEditMode = item != null
 
     LaunchedEffect(Unit) {
         when (entityType) {
-            EntityType.BENEFICIARY -> initialBeneficiary?.let {
+            EntityType.BENEFICIARY -> (item as? Beneficiary)?.let {
                 name = it.name
                 phone = it.phone
                 phoneAlt = it.altPhone ?: ""
@@ -142,7 +145,7 @@ fun AddEditEntityScreen(
                 photoRes = it.image
             }
 
-            EntityType.VOLUNTEER -> initialVolunteer?.let {
+            EntityType.VOLUNTEER -> (item as? Volunteer)?.let {
                 name = it.name
                 role = it.role
                 phone = it.phone
@@ -153,7 +156,7 @@ fun AddEditEntityScreen(
                 photoRes = it.image
             }
 
-            EntityType.PHOTOGRAPHER -> initialPhotographer?.let {
+            EntityType.PHOTOGRAPHER -> (item as? Photographer)?.let {
                 name = it.name
                 phone = it.phone
                 phoneAlt = it.phoneAlt ?: ""
@@ -608,9 +611,9 @@ fun AddEditEntityScreen(
                             horizontalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            if (isEditMode && onDelete != null) {
+                            if (isEditMode) {
                                 OutlinedButton(
-                                    onClick = { onDelete.invoke() },
+                                    onClick = { onDelete(item) },
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(28.dp),
                                     border = BorderStroke(width = 1.dp, color = RrsOrange)
@@ -634,7 +637,7 @@ fun AddEditEntityScreen(
                                             val timestamp =
                                                 if (delivered) (if (deliveredAt == 0L) System.currentTimeMillis() else deliveredAt) else 0L
                                             val result = Beneficiary(
-                                                id = initialBeneficiary?.id
+                                                id = (item as? Beneficiary)?.id
                                                     ?: "new-${System.currentTimeMillis()}",
                                                 name = name.trim(),
                                                 phone = phone.trim(),
@@ -645,12 +648,12 @@ fun AddEditEntityScreen(
                                                 notes = notes.trim().ifEmpty { null },
                                                 image = photoRes
                                             )
-                                            onSaveBeneficiary(result)
+                                            onSave(result as T)
                                         }
 
                                         EntityType.VOLUNTEER -> {
                                             val result = Volunteer(
-                                                id = initialVolunteer?.id
+                                                id = (item as? Volunteer)?.id
                                                     ?: "new-${System.currentTimeMillis()}",
                                                 name = name.trim(),
                                                 role = role.trim(),
@@ -661,12 +664,12 @@ fun AddEditEntityScreen(
                                                 notes = notes.trim().ifEmpty { null },
                                                 image = photoRes
                                             )
-                                            onSaveVolunteer(result)
+                                            onSave(result as T)
                                         }
 
                                         EntityType.PHOTOGRAPHER -> {
                                             val result = Photographer(
-                                                id = initialPhotographer?.id
+                                                id = (item as? Photographer)?.id
                                                     ?: "new-${System.currentTimeMillis()}",
                                                 name = name.trim(),
                                                 phone = phone.trim(),
@@ -676,7 +679,7 @@ fun AddEditEntityScreen(
                                                 notes = notes.trim().ifEmpty { null },
                                                 image = photoRes
                                             )
-                                            onSavePhotographer(result)
+                                            onSave(result as T)
                                         }
                                     }
                                 },
@@ -715,7 +718,7 @@ enum class EntityType(val displayName: String) {
 private fun PreviewAddBeneficiary() {
     AddEditEntityScreen(
         entityType = EntityType.BENEFICIARY,
-        initialBeneficiary = Beneficiary(
+        item = Beneficiary(
             id = "b1",
             name = "Ahmad Ibrahim",
             phone = "0591234567",
@@ -727,13 +730,9 @@ private fun PreviewAddBeneficiary() {
             image = R.drawable.reach_logo
         ),
         onPickPhoto = {},
-        onSaveBeneficiary = {},
         onDelete = {},
         onBack = {},
-        initialVolunteer = null,
-        initialPhotographer = null,
-        onSaveVolunteer = {},
-        onSavePhotographer = {}
+        onSave = {}
     )
 }
 
@@ -742,7 +741,7 @@ private fun PreviewAddBeneficiary() {
 private fun PreviewAddVolunteer() {
     AddEditEntityScreen(
         entityType = EntityType.VOLUNTEER,
-        initialVolunteer = Volunteer(
+        item = Volunteer(
             id = "v1",
             name = "Aisha",
             role = "Team Lead",
@@ -754,13 +753,9 @@ private fun PreviewAddVolunteer() {
             image = R.drawable.reach_logo
         ),
         onPickPhoto = {},
-        onSaveVolunteer = {},
+        onSave = {},
         onDelete = {},
-        onBack = {},
-        initialPhotographer = null,
-        initialBeneficiary = null,
-        onSavePhotographer = {},
-        onSaveBeneficiary = {}
+        onBack = {}
     )
 }
 
@@ -769,7 +764,7 @@ private fun PreviewAddVolunteer() {
 private fun PreviewAddPhotographer() {
     AddEditEntityScreen(
         entityType = EntityType.PHOTOGRAPHER,
-        initialPhotographer = Photographer(
+        item = Photographer(
             id = "p1",
             name = "Samar",
             phone = "059999888",
@@ -780,12 +775,8 @@ private fun PreviewAddPhotographer() {
             image = R.drawable.reach_logo
         ),
         onPickPhoto = {},
-        onSavePhotographer = {},
+        onSave = {},
         onDelete = {},
-        onBack = {},
-        initialVolunteer = null,
-        onSaveVolunteer = {},
-        initialBeneficiary = null,
-        onSaveBeneficiary = {}
+        onBack = {}
     )
 }
