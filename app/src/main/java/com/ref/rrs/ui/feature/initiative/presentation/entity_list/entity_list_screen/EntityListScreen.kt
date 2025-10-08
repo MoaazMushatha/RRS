@@ -36,9 +36,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ref.rrs.R
-import com.ref.rrs.ui.feature.initiative.domain.model.Beneficiary
-import com.ref.rrs.ui.feature.initiative.domain.model.Photographer
-import com.ref.rrs.ui.feature.initiative.domain.model.Volunteer
+import com.ref.rrs.ui.feature.initiative.domain.model.Entity
 import com.ref.rrs.ui.feature.initiative.presentation.components.setNavigationBarColor
 import com.ref.rrs.ui.feature.initiative.presentation.components.setStatusBarColor
 import com.ref.rrs.ui.feature.initiative.presentation.entity_list.entity_list_screen.components.EntityItem
@@ -194,8 +192,8 @@ fun <T> EntityListScreen(
 
 @Composable
 fun BeneficiariesListScreen(
-    items: List<Beneficiary>,
-    onOpen: (Beneficiary) -> Unit,
+    items: List<Entity.Beneficiary>,
+    onOpen: (Entity.Beneficiary) -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -222,8 +220,8 @@ fun BeneficiariesListScreen(
 
 @Composable
 fun VolunteersListScreen(
-    items: List<Volunteer>,
-    onOpen: (Volunteer) -> Unit,
+    items: List<Entity.Volunteer>,
+    onOpen: (Entity.Volunteer) -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -250,8 +248,8 @@ fun VolunteersListScreen(
 
 @Composable
 fun PhotographersListScreen(
-    items: List<Photographer>,
-    onOpen: (Photographer) -> Unit,
+    items: List<Entity.Photographer>,
+    onOpen: (Entity.Photographer) -> Unit,
     onAdd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -276,7 +274,7 @@ fun PhotographersListScreen(
 /* ------------------- Sample preview data ------------------- */
 
 private val sampleBeneficiaries = List(12) {
-    Beneficiary(
+    Entity.Beneficiary(
         id = "b$it",
         name = listOf(
             "Ahmad Ibrahim",
@@ -294,14 +292,14 @@ private val sampleBeneficiaries = List(12) {
         delivered = (it % 3 == 0),
         image = R.drawable.reach_logo,
         phone = "",
-        altPhone = "",
+        phoneAlt = "",
         notes = "",
         deliveredAt = 0L
     )
 }
 
 private val sampleVolunteers = List(8) {
-    Volunteer(
+    Entity.Volunteer(
         id = "v$it",
         name = listOf("Aisha", "Yousef", "Samar", "Mona").random(),
         role = listOf("Driver", "Team Lead", "Volunteer").random(),
@@ -315,7 +313,7 @@ private val sampleVolunteers = List(8) {
 }
 
 private val samplePhotographers = List(4) {
-    Photographer(
+    Entity.Photographer(
         id = "p$it",
         name = listOf("Samar", "Rami", "Nada").random(),
         status = listOf("Assigned", "Pending").random(),

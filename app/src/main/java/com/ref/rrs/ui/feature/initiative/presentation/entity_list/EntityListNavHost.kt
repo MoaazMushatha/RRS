@@ -9,27 +9,26 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.ref.rrs.R
-import com.ref.rrs.ui.feature.initiative.domain.model.Beneficiary
-import com.ref.rrs.ui.feature.initiative.domain.model.Photographer
-import com.ref.rrs.ui.feature.initiative.domain.model.Volunteer
+import com.ref.rrs.ui.feature.initiative.domain.model.Entity
 import com.ref.rrs.ui.feature.initiative.presentation.entity_list.add_edit_entity_screen.AddEditEntityScreen
 import com.ref.rrs.ui.feature.initiative.presentation.entity_list.add_edit_entity_screen.EntityType
 import com.ref.rrs.ui.feature.initiative.presentation.entity_list.entity_list_screen.EntityListScreen
 import com.ref.rrs.ui.theme.RRSTheme
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import java.util.Locale
 
 @Composable
-fun <T> EntityListNavHost(
+fun EntityListNavHost(
     modifier: Modifier = Modifier,
     title: String,
     entityType: EntityType,
-    items: List<T>,
-    filterItems: (List<T>, String) -> List<T>,
-    getItemId: (T) -> String,
-    getItemTitle: (T) -> String,
-    getItemSubtitle: (T) -> String,
-    getItemImage: (T) -> Int,
+    items: List<Entity>,
+    filterItems: (List<Entity>, String) -> List<Entity>,
+    getItemId: (Entity) -> String,
+    getItemTitle: (Entity) -> String,
+    getItemSubtitle: (Entity) -> String,
+    getItemImage: (Entity) -> Int,
     onBack: () -> Unit
 ) {
     val navController = rememberNavController()
@@ -56,8 +55,8 @@ fun <T> EntityListNavHost(
             )
         }
 
-        composable<Route.AddEditEntityScreen<T>> {
-            val item = it.toRoute<Route.AddEditEntityScreen<T>>().item
+        composable<Route.AddEditEntityScreen> {
+            val item = it.toRoute<Route.AddEditEntityScreen>().item
 
             AddEditEntityScreen(
                 entityType = entityType,
@@ -77,8 +76,8 @@ private sealed interface Route {
     data object EntityListScreen : Route
 
     @Serializable
-    data class AddEditEntityScreen<T>(
-        val item: T
+    data class AddEditEntityScreen(
+        val item: Entity
     ) : Route
 }
 
@@ -90,7 +89,7 @@ private fun PreviewEntityListNavHost() {
             title = "Beneficiaries",
             entityType = EntityType.BENEFICIARY,
             items = List(12) {
-                Beneficiary(
+                Entity.Beneficiary(
                     id = "b$it",
                     name = listOf(
                         "Ahmad Ibrahim",
@@ -108,19 +107,20 @@ private fun PreviewEntityListNavHost() {
                     delivered = (it % 3 == 0),
                     image = R.drawable.reach_logo,
                     phone = "",
-                    altPhone = "",
+                    phoneAlt = "",
                     notes = "",
                     deliveredAt = 0L
                 )
             },
             getItemId = { it.id },
             getItemTitle = { it.name },
-            getItemSubtitle = { it.address },
+            getItemSubtitle = { (it as Entity.Beneficiary).address },
             getItemImage = { it.image!! },
             filterItems = { list, query ->
                 list.filter {
-                    it.name.lowercase(Locale.ROOT).contains(query.lowercase(Locale.ROOT))
-                            || it.address.lowercase(Locale.ROOT).contains(query.lowercase(Locale.ROOT))
+                    val beneficiary = it as Entity.Beneficiary
+                    beneficiary.name.lowercase(Locale.ROOT).contains(query.lowercase(Locale.ROOT))
+                            || beneficiary.address.lowercase(Locale.ROOT).contains(query.lowercase(Locale.ROOT))
                 }
             },
             onBack = { }
