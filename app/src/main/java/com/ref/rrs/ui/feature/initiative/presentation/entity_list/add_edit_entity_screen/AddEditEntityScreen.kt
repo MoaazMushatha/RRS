@@ -71,8 +71,8 @@ import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
 
-@OptIn(ExperimentalMaterial3Api::class)
 @SuppressLint("UnrememberedMutableState")
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditEntityScreen(
     entityType: EntityType,
