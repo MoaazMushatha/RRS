@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.core.di
+package com.ref.rrs.feature.core.di
 
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.firestore
