@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.dashboard.domain.model
+package com.ref.rrs.feature.dashboard.domain.model
 
 data class Initiative(
     val id: String,

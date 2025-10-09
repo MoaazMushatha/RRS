@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.dashboard.presentation.dashboard_screen
+package com.ref.rrs.feature.dashboard.presentation.dashboard_screen
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,10 +24,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ref.rrs.ui.feature.dashboard.domain.model.Initiative
-import com.ref.rrs.ui.feature.dashboard.domain.model.InitiativeStatus
-import com.ref.rrs.ui.feature.dashboard.presentation.dashboard_screen.components.InitiativeCard
-import com.ref.rrs.ui.feature.dashboard.presentation.dashboard_screen.components.SectionHeader
+import com.ref.rrs.feature.dashboard.domain.model.Initiative
+import com.ref.rrs.feature.dashboard.domain.model.InitiativeStatus
+import com.ref.rrs.feature.dashboard.presentation.dashboard_screen.components.InitiativeCard
+import com.ref.rrs.feature.dashboard.presentation.dashboard_screen.components.SectionHeader
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange

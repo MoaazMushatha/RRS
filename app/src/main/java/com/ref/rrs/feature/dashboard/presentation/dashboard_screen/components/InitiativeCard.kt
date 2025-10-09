@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.dashboard.presentation.dashboard_screen.components
+package com.ref.rrs.feature.dashboard.presentation.dashboard_screen.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,14 +24,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ref.rrs.ui.feature.dashboard.presentation.dashboard_screen.InitiativeUi
+import com.ref.rrs.feature.dashboard.domain.model.Initiative
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
 
 @Composable
-fun InitiativeCard(item: InitiativeUi, onClick: () -> Unit) {
+fun InitiativeCard(item: Initiative, onClick: () -> Unit) {
     Card(
         modifier = Modifier
             .fillMaxWidth()
