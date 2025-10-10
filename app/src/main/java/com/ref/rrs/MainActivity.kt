@@ -14,10 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.ref.rrs.notification.NotificationsScreen
-import com.ref.rrs.notification.sampleNotifications
 import com.ref.rrs.profile.ProfileScreen
-import com.ref.rrs.profile.data.ProfileState
 import com.ref.rrs.ui.theme.RRSTheme
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -30,17 +27,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             RRSTheme {
-
                 ProfileScreen(
-                    profileState = ProfileState(
-                        firstName = "John",
-                        lastName = "Doe",
-                        username = "johndoe",
-                        email = "john.doe@example.com",
-                        phoneNumber = "+1234567890",
-                        password = "********"
-                    ),
-                    onSave = {},
                     onLogout = {},
                     bottomNavigation = {
                         Box(

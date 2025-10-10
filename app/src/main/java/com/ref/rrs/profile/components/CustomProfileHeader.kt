@@ -60,7 +60,7 @@ import com.ref.rrs.ui.theme.RrsOrange
 @Composable
 fun CustomProfileHeader(
     selectedImageUri: Uri?,
-    defaultImageRes: Int?,
+    defaultImageRes: String?,
     isEditing: Boolean,
     onEditClick: () -> Unit,
     onLogoutClick: () -> Unit,
@@ -96,7 +96,7 @@ fun CustomProfileHeader(
                     )
                 }
 
-                // Dropdown Menu
+
                 DropdownMenu(
                     expanded = showDropdownMenu,
                     onDismissRequest = { showDropdownMenu = false }
@@ -153,7 +153,6 @@ fun CustomProfileHeader(
                     .clip(CircleShape)
                     .background(Color.White)
             ) {
-                // عرض الصورة المختارة أو الصورة الافتراضية
                 if (selectedImageUri != null) {
                     Image(
                         painter = rememberAsyncImagePainter(
@@ -169,8 +168,8 @@ fun CustomProfileHeader(
                     )
                 } else if (defaultImageRes != null) {
                     Image(
-                        painter = painterResource(defaultImageRes),
-                        contentDescription = "Default Profile Image",
+                        painter = rememberAsyncImagePainter(defaultImageRes),
+                        contentDescription = "Profile Image",
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .size(140.dp)
