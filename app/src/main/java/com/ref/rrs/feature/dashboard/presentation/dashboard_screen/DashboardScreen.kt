@@ -13,17 +13,22 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
 import com.ref.rrs.feature.dashboard.domain.model.Initiative
 import com.ref.rrs.feature.dashboard.domain.model.InitiativeStatus
 import com.ref.rrs.feature.dashboard.presentation.dashboard_screen.components.InitiativeCard
@@ -32,93 +37,123 @@ import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
+
+
+
+
+
 @Composable
 fun DashboardScreen(
-    initiatives: List<Initiative>,
+    viewModel: DashboardViewModel = hiltViewModel(),
     onOpenInitiative: (Initiative) -> Unit,
     onCreateInitiative: () -> Unit,
+    onEditInitiative: (Initiative) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val initiatives by viewModel.initiatives.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsState()
+    val errorMessage by viewModel.errorMessage.collectAsState()
+
+
+    LaunchedEffect(Unit) {
+        viewModel.loadInitiatives()
+    }
+
     val running = remember(initiatives) { initiatives.filter { it.status == InitiativeStatus.Running } }
     val finished = remember(initiatives) { initiatives.filter { it.status == InitiativeStatus.Finished } }
     val toBeMade = remember(initiatives) { initiatives.filter { it.status == InitiativeStatus.ToBeMade } }
 
-    Scaffold(modifier = modifier.fillMaxSize(), containerColor = MaterialTheme.colorScheme.background) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
-            Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
-                Text("Dashboard", fontSize = 28.sp, fontWeight = FontWeight.Bold, color = RrsGray900)
-            }
-            LazyColumn(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                item {
-                    SectionHeader(title = "Running", subtitle = "${running.size} active", color = RrsOrange)
-                }
-                items(running) { it ->
-                    InitiativeCard(it, onClick = { onOpenInitiative(it) })
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background
+    ) { innerPadding ->
+        Box(modifier = Modifier.fillMaxSize().padding(innerPadding)) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+                    Text(
+                        "Dashboard",
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = RrsGray900
+                    )
                 }
 
-                item { Spacer(modifier = Modifier.height(6.dp)) }
+                LazyColumn(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item { SectionHeader("Running", "${running.size} active", RrsOrange) }
+                    items(running) {
+                        InitiativeCard(it,
+                            onClick = { onOpenInitiative(it) },
+                            onEdit = { initiative -> onEditInitiative(initiative) },
+                            onDelete = { initiative -> viewModel.deleteInitiative(initiative) }
+                        )
+                    }
 
-                item {
-                    SectionHeader(title = "Finished", subtitle = "${finished.size} completed", color = RrsOrangeDark)
+                    item { Spacer(modifier = Modifier.height(6.dp)) }
+
+                    item { SectionHeader("Finished", "${finished.size} completed", RrsOrangeDark) }
+                    items(finished) {
+                        InitiativeCard(it,
+                            onClick = { onOpenInitiative(it) },
+                            onEdit = { initiative -> onEditInitiative(initiative) },
+                            onDelete = { initiative -> viewModel.deleteInitiative(initiative) }
+                        )
+                    }
+
+                    item { Spacer(modifier = Modifier.height(6.dp)) }
+
+                    item { SectionHeader("To Be Made", "${toBeMade.size} requests", RrsOrange.copy(alpha = 0.9f)) }
+                    items(toBeMade) {
+                        InitiativeCard(it,
+                            onClick = { onOpenInitiative(it) },
+                            onEdit = { initiative -> onEditInitiative(initiative) },
+                            onDelete = { initiative -> viewModel.deleteInitiative(initiative) }
+                        )
+                    }
+
+                    item { Spacer(modifier = Modifier.height(12.dp)) }
                 }
-                items(finished) { it ->
-                    InitiativeCard(it, onClick = { onOpenInitiative(it) })
-                }
 
-                item { Spacer(modifier = Modifier.height(6.dp)) }
-
-                item {
-                    SectionHeader(title = "To Be Made", subtitle = "${toBeMade.size} requests", color = RrsOrange.copy(alpha = 0.9f))
-                }
-                items(toBeMade) { it ->
-                    InitiativeCard(it, onClick = { onOpenInitiative(it) })
-                }
-
-                item { Spacer(modifier = Modifier.height(12.dp)) }
-            }
-
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Button(
-                    onClick = onCreateInitiative,
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp),
-                    shape = RoundedCornerShape(28.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = RrsOrange)
+                        .padding(16.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text("Create New Initiative", color = MaterialTheme.colorScheme.onPrimary, fontWeight = FontWeight.SemiBold)
+                    Button(
+                        onClick = onCreateInitiative,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(56.dp),
+                        shape = RoundedCornerShape(28.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = RrsOrange)
+                    ) {
+                        Text(
+                            "Create New Initiative",
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
+
+            if (isLoading) {
+                CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+            }
+
+            errorMessage?.let { msg ->
+                Text(
+                    text = msg,
+                    color = Color.Red,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(16.dp)
+                )
+            }
         }
-    }
-}
-
-@Preview(showSystemUi = true)
-@Composable
-private fun DashboardScreenPreview() {
-    val mock = listOf(
-        Initiative("1", "Emergency Food Distribution - North Gaza", "Distribute food baskets to affected families across three neighborhoods.", "Food", "Beit Hanoun", 65, InitiativeStatus.Running),
-        Initiative("2", "Water Tank Refill Campaign", "Refill community tanks and distribute water coupons.", "Water", "Khan Younis", 100, InitiativeStatus.Finished),
-        Initiative("3", "School Supplies Appeal", "Request for stationery and textbooks for students.", "Education", "Rafah", 10, InitiativeStatus.ToBeMade),
-        Initiative("4", "Blanket Distribution", "Winter blankets for displaced households.", "Shelter", "Deir al-Balah", 40, InitiativeStatus.Running),
-        Initiative("5", "Health Mobile Clinic", "One-day mobile clinic in eastern area.", "Health", "Gaza City", 100, InitiativeStatus.Finished),
-    )
-
-    RRSTheme {
-        DashboardScreen(
-            initiatives = mock,
-            onOpenInitiative = {},
-            onCreateInitiative = {}
-        )
     }
 }
