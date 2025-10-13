@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.authentication.presentation.login_screen
+package com.ref.rrs.feature.authentication.presentation.login_screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
