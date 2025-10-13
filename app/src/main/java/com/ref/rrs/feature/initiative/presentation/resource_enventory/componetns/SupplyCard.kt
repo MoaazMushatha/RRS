@@ -1,0 +1,121 @@
+package com.ref.rrs.feature.initiative.presentation.resource_enventory.componetns
+
+import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
+import com.ref.rrs.R
+import com.ref.rrs.feature.initiative.domain.model.Supply
+import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.colorForString
+import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.dateFormatter
+import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.readableTextColor
+import com.ref.rrs.ui.theme.RrsOrange
+
+@Composable
+fun SupplyCard(
+    supply: Supply,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .animateContentSize(),
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val bg = colorForString(supply.name)
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(bg),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        supply.name.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
+                        color = readableTextColor(bg),
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+
+                Spacer(Modifier.width(12.dp))
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(supply.name, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        text = "${supply.supplierName ?: "Unknown supplier"} • ${supply.supplierPhone ?: "Unknown supplier phone number"}",
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        "${supply.quantity}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = RrsOrange
+                    )
+                    Text("units", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    supply.expectedArrival?.format(dateFormatter) ?: "No ETA",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Row {
+                    IconButton(onClick = onEdit) {
+                        Icon(
+                            painterResource(R.drawable.ic_edit),
+                            contentDescription = "Edit",
+                            tint = RrsOrange
+                        )
+                    }
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            painterResource(R.drawable.ic_delete),
+                            contentDescription = "Delete",
+                            tint = RrsOrange
+                        )
+                    }
+                }
+            }
+
+            supply.notes?.takeIf { it.isNotBlank() }?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2)
+            }
+        }
+    }
+}
