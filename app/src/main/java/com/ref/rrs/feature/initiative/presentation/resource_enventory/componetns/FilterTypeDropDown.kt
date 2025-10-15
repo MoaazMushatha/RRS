@@ -39,7 +39,7 @@ fun FilterTypeDropdown(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
-            containerColor = /*Color(0xFFF6F2EC)*/ Color.White
+            containerColor = Color.White
         ) {
             types.forEach { type ->
                 DropdownMenuItem(

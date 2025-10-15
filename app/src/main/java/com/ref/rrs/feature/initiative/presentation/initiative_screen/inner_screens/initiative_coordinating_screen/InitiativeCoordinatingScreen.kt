@@ -192,8 +192,8 @@ fun InitiativeCoordinatingScreen(
                     ) {
                         ActionCard(
                             modifier = Modifier.weight(1f),
-                            title = "Resources",
-                            subtitle = "Supplies, contracts, budgets",
+                            title = "Supplies",
+                            subtitle = "The supplies in the initiative",
                             iconRes = R.drawable.reach_logo,
                             count = 27,
                             accent = RrsOrange,
@@ -202,7 +202,7 @@ fun InitiativeCoordinatingScreen(
                         ActionCard(
                             modifier = Modifier.weight(1f),
                             title = "Attachments",
-                            subtitle = "Contracts & media",
+                            subtitle = "Media needed for the initiative",
                             iconRes = R.drawable.ic_attachment,
                             count = attachmentsCount,
                             accent = RrsOrange.copy(alpha = 0.9f),

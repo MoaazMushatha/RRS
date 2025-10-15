@@ -160,8 +160,7 @@ fun InitiativeScreen(
                     .fillMaxWidth()
             ) { page ->
                 when (page) {
-                    0 -> InitiativeBornScreen(
-                        initiative = Initiative(
+                    0 -> InitiativeBornScreen(initiative = Initiative(
                             title = "Emergency Food Distribution - North Gaza",
                             description = SAMPLE_DESCRIPTION,
                             origin = "Outer Office (USA)",
@@ -187,8 +186,7 @@ fun InitiativeScreen(
                                     availability = Availability.Offline,
                                 )
                             )
-                        )
-                    )
+                        ))
                     1 -> InitiativeCoordinatingScreen(
                         onOpenResources = {},
                         onOpenAttachments = {},
