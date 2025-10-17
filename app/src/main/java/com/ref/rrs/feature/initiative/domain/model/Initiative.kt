@@ -1,10 +1,13 @@
 package com.ref.rrs.feature.initiative.domain.model
 
 data class Initiative(
+    val id: String,
     val title: String,
     val description: String,
-    val origin: String,
-    val requestor: String,
-    val date: String,
-    val members: List<TeamMember>
+    val startDate: Long,
+    val endDate: Long,
+    val coordinatorId: String,
+    val executorId: String,
+//    val createdBy: String,
+    val status: String
 )

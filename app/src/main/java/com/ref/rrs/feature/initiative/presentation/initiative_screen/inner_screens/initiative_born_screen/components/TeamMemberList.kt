@@ -1,6 +1,5 @@
 package com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen.components
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,14 +35,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.ref.rrs.R
-import com.ref.rrs.feature.initiative.domain.model.Availability
+import com.ref.rrs.feature.initiative.domain.model.Role
 import com.ref.rrs.feature.initiative.domain.model.TeamMember
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
-import kotlin.collections.forEach
 
 //region TeamMemberCard Composable
 /**
@@ -51,16 +50,12 @@ import kotlin.collections.forEach
  *
  * @param member data of the member wanted to show on the list
  * @param onCall lambda when call icon tapped
- * @param onMessage lambda when message icon tapped
- * @param onMore lambda for overflow menu (⋮)
  */
 @Composable
 fun TeamMemberCard(
     modifier: Modifier = Modifier,
     member: TeamMember,
-    onCall: (TeamMember) -> Unit,
-    onMessage: (TeamMember) -> Unit,
-    onMore: (TeamMember) -> Unit
+    onCall: (TeamMember) -> Unit
 ) {
     Card(
         modifier = modifier
@@ -89,19 +84,20 @@ fun TeamMemberCard(
                         .background(Color.White),
                     contentAlignment = Alignment.Center
                 ) {
-                    member.image?.let {
-                        Image(
-                            painter = painterResource(id = it),
-                            contentDescription = "${member.name} image",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(56.dp)
-                                .clip(CircleShape)
-                        )
-                    }
+                    AsyncImage(
+                        model = member.imageUrl,
+                        contentDescription = "${member.name} image",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(56.dp)
+                            .clip(CircleShape)
+                    )
                 }
                 Spacer(modifier = Modifier.width(12.dp))
-                Column {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                ) {
                     Text(
                         text = member.name,
                         color = RrsGray900,
@@ -112,66 +108,26 @@ fun TeamMemberCard(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = member.role,
+                        text = member.role.name,
                         color = RrsGray700,
                         style = MaterialTheme.typography.bodySmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
-
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(10.dp)
-                                .clip(CircleShape)
-                                .background(availabilityColor(member.availability))
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = when (member.availability) {
-                                Availability.Available -> "Available"
-                                Availability.Busy -> "Busy"
-                                Availability.Offline -> "Offline"
-                                Availability.OnLeave -> "On leave"
-                            },
-                            color = RrsGray700,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
                 }
             }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.End
+            IconButton(
+                onClick = { onCall(member) },
+                modifier = Modifier
+                    .size(30.dp)
+                    .semantics { contentDescription = "Call ${member.name}" },
+                shape = CircleShape
             ) {
-                IconButton(
-                    onClick = { onCall(member) },
-                    modifier = Modifier
-                        .size(30.dp)
-                        .semantics { contentDescription = "Call ${member.name}" },
-                    shape = CircleShape
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_call),
-                        contentDescription = null,
-                        tint = RrsOrange
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                IconButton(
-                    onClick = { onMore(member) },
-                    modifier = Modifier
-                        .size(30.dp)
-                        .semantics { contentDescription = "More actions" },
-                    shape = CircleShape
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_more),
-                        contentDescription = "More",
-                        tint = RrsGray700
-                    )
-                }
+                Icon(
+                    painter = painterResource(R.drawable.ic_call),
+                    contentDescription = null,
+                    tint = RrsOrange
+                )
             }
         }
     }
@@ -186,9 +142,7 @@ fun TeamMemberCard(
 fun TeamMemberList(
     modifier: Modifier = Modifier,
     members: List<TeamMember>,
-    onCall: (TeamMember) -> Unit,
-    onMessage: (TeamMember) -> Unit,
-    onMore: (TeamMember) -> Unit
+    onCall: (TeamMember) -> Unit
 ) {
     Column(
         modifier = modifier
@@ -198,27 +152,17 @@ fun TeamMemberList(
         members.forEach { member ->
             TeamMemberCard(
                 member = TeamMember(
+                    id = member.id,
                     name = member.name,
                     role = member.role,
-                    image = member.image,
-                    availability = member.availability
+                    phone = member.phone,
+                    imageUrl = member.imageUrl,
                 ),
                 onCall = onCall,
-                onMessage = onMessage,
-                onMore = onMore
             )
         }
         Spacer(modifier = Modifier)
     }
-}
-//endregion
-
-//region Helper methods
-private fun availabilityColor(av: Availability): Color = when (av) {
-    Availability.Available -> RrsOrange
-    Availability.Busy -> Color.Red
-    Availability.Offline -> Color.Gray
-    Availability.OnLeave -> RrsOrange.copy(alpha = 0.6f)
 }
 //endregion
 
@@ -227,17 +171,16 @@ private fun availabilityColor(av: Availability): Color = when (av) {
 @Composable
 private fun TeamMemberCardPreview() {
     val mock = TeamMember(
+        id = "",
         name = "Aisha Al-Masri",
-        role = "Field Coordinator",
-        image = R.drawable.reach_logo,
-        availability = Availability.Available
+        role = Role.Coordinator,
+        phone = "0591234567",
+        imageUrl = ""
     )
 
     TeamMemberCard(
         member = mock,
         onCall = {},
-        onMessage = {},
-        onMore = {}
     )
 }
 
@@ -247,22 +190,25 @@ private fun TeamMemberListPreview() {
     val list = remember {
         listOf(
             TeamMember(
+                id = "",
                 name = "Aisha Al-Masri",
-                role = "Field Coordinator",
-                image = R.drawable.reach_logo,
-                availability = Availability.Available
+                role = Role.Admin,
+                phone = "0591234567",
+                imageUrl = ""
             ),
             TeamMember(
+                id = "",
                 name = "Yousef N.",
-                role = "Project Coordinator",
-                image = R.drawable.reach_logo,
-                availability = Availability.Busy,
+                role = Role.Coordinator,
+                phone = "1591234567",
+                imageUrl = ""
             ),
             TeamMember(
+                id = "",
                 name = "Samar H.",
-                role = "Photographer",
-                image = R.drawable.reach_logo,
-                availability = Availability.Offline,
+                role = Role.Executor,
+                phone = "3591234567",
+                imageUrl = ""
             )
         )
     }
@@ -272,8 +218,6 @@ private fun TeamMemberListPreview() {
                 .fillMaxSize(),
             members = list,
             onCall = {},
-            onMessage = {},
-            onMore = {}
         )
     }
 }

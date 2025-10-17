@@ -1,20 +1,19 @@
 package com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen
 
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -33,20 +32,26 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import com.ref.rrs.R
-import com.ref.rrs.feature.initiative.domain.model.Availability
-import com.ref.rrs.feature.initiative.domain.model.Initiative
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ref.rrs.feature.initiative.domain.model.Role
 import com.ref.rrs.feature.initiative.domain.model.TeamMember
-import com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen.components.TeamMemberList
+import com.ref.rrs.feature.initiative.presentation.initiative_screen.InitiativeScreenViewModel
+import com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen.components.TeamMemberCard
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
+import java.text.SimpleDateFormat
+import java.util.Locale
+import androidx.core.net.toUri
 
 //region InitiativeBornScreen Composable
 /**
@@ -58,9 +63,14 @@ import com.ref.rrs.ui.theme.RrsOrangeDark
 @Composable
 fun InitiativeBornScreen(
     modifier: Modifier = Modifier,
-    initiative: Initiative
+    viewModel: InitiativeBornScreenViewModel = viewModel(),
+    sharedViewModel: InitiativeScreenViewModel
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val sharedState by sharedViewModel.state.collectAsStateWithLifecycle()
+
+    val dateFormatter = SimpleDateFormat("dd MMM, yyyy", Locale.ROOT)
+    val context = LocalContext.current
 
     Column(
         modifier = modifier
@@ -88,33 +98,18 @@ fun InitiativeBornScreen(
         ) {
             Column(modifier = Modifier.align(Alignment.BottomStart)) {
                 Text(
-                    text = initiative.title,
+                    text = sharedState.initiative?.title ?: "",
                     style = MaterialTheme.typography.headlineSmall,
                     color = Color.White,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 Spacer(modifier = Modifier.height(6.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = initiative.origin,
-                        color = Color.White.copy(alpha = 0.9f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Spacer(
-                        modifier = Modifier
-                            .width(1.dp)
-                            .height(12.dp)
-                            .background(Color.White.copy(alpha = 0.24f))
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = initiative.date,
-                        color = Color.White.copy(alpha = 0.9f),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
+                Text(
+                    text = dateFormatter.format(sharedState.initiative?.startDate),
+                    color = Color.White.copy(alpha = 0.9f),
+                    style = MaterialTheme.typography.bodySmall
+                )
             }
         }
         Spacer(modifier = Modifier.height(14.dp))
@@ -133,31 +128,17 @@ fun InitiativeBornScreen(
                         .weight(1f)
                 ) {
                     item {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            MetaChip(
-                                modifier = Modifier
-                                    .weight(1f),
-                                label = "Requested by: ${initiative.requestor}"
-                            )
-                            MetaChip(
-                                modifier = Modifier
-                                    .weight(1f),
-                                label = "Origin: ${initiative.origin}"
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = "Description",
                             style = MaterialTheme.typography.titleMedium,
                             color = RrsGray900
                         )
                         Spacer(modifier = Modifier.height(8.dp))
+                    }
+                    item {
                         Text(
-                            text = initiative.description,
-                            maxLines = if (expanded) Int.MAX_VALUE else 4,
+                            text = sharedState.initiative?.description ?: "",
+                            maxLines = if (state.descriptionExpanded) Int.MAX_VALUE else 4,
                             overflow = TextOverflow.Ellipsis,
                             color = RrsGray700,
                             textAlign = TextAlign.Justify,
@@ -165,25 +146,20 @@ fun InitiativeBornScreen(
                             modifier = Modifier
                                 .animateContentSize(tween(durationMillis = 300))
                                 .pointerInput(Unit) {
-                                    detectTapGestures(onTap = { expanded = !expanded })
+                                    detectTapGestures(
+                                        onTap = { viewModel.onAction(InitiativeBornScreenAction.OnDescriptionExpandedChange) }
+                                    )
                                 }
                         )
                         Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text = if (expanded) "Tap to collapse" else "Tap to read more",
-                            color = RrsOrangeDark,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier
-                                .clickable { expanded = !expanded }
-                                .padding(vertical = 8.dp)
-                        )
-                        Spacer(modifier = Modifier.height(6.dp))
                         Spacer(
                             modifier = Modifier
                                 .height(1.dp)
                                 .background(Color(0xFFF0EFEF))
                         )
                         Spacer(modifier = Modifier.height(12.dp))
+                    }
+                    item {
                         Text(
                             text = "Team Members",
                             style = MaterialTheme.typography.titleSmall,
@@ -191,85 +167,111 @@ fun InitiativeBornScreen(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                     }
+                    /*item {
+                        TeamMemberCard(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            member = TeamMember(
+                                id = sharedState.admin?.id ?: "",
+                                name = sharedState.admin?.fullName ?: "",
+                                role = Role.Coordinator,
+                                image = sharedState.admin?.image ?: ""
+                            ),
+                            onCall = {
+                                val uri = "tel:${it.phone}".toUri()
+                                val intent = Intent(Intent.ACTION_DIAL, uri)
+                                try {
+                                    context.startActivity(intent)
+                                } catch (_: Exception) {
+                                    Toast.makeText(context, "Something went wrong.", Toast.LENGTH_SHORT).show()
+                                }
+                            },
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }*/
                     item {
-                        TeamMemberList(
+                        TeamMemberCard(
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            member = TeamMember(
+                                id = sharedState.coordinator?.id ?: "",
+                                name = sharedState.coordinator?.fullName ?: "",
+                                role = Role.Coordinator,
+                                phone = sharedState.coordinator?.phone ?: "",
+                                imageUrl = sharedState.coordinator?.image ?: ""
+                            ),
+                            onCall = {
+                                val uri = "tel:${it.phone}".toUri()
+                                val intent = Intent(Intent.ACTION_DIAL, uri)
+                                try {
+                                    context.startActivity(intent)
+                                } catch (_: Exception) {
+                                    Toast.makeText(
+                                        context,
+                                        "Something went wrong.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
+                        )
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    item {
+                        TeamMemberCard(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .weight(1f),
-                            members = initiative.members,
-                            onCall = {},
-                            onMessage = {},
-                            onMore = {}
+                            member = TeamMember(
+                                id = sharedState.executor?.id ?: "",
+                                name = sharedState.executor?.fullName ?: "",
+                                role = Role.Executor,
+                                phone = sharedState.executor?.phone ?: "",
+                                imageUrl = sharedState.executor?.image ?: ""
+                            ),
+                            onCall = {
+                                val uri = "tel:${it.phone}".toUri()
+                                val intent = Intent(Intent.ACTION_DIAL, uri)
+                                try {
+                                    context.startActivity(intent)
+                                } catch (_: Exception) {
+                                    Toast.makeText(
+                                        context,
+                                        "Something went wrong.",
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            },
                         )
+                        Spacer(Modifier.height(8.dp))
                     }
                 }
             }
         }
     }
 }
-//endregion
-
-//region MetaChip Composable
-@Composable
-private fun MetaChip(
-    modifier: Modifier = Modifier,
-    label: String
-) {
-    Box(
-        modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
-            .background(RrsOrange.copy(alpha = 0.08f))
-            .padding(horizontal = 12.dp, vertical = 8.dp)
-    ) {
-        Text(text = label, color = RrsOrangeDark, style = MaterialTheme.typography.bodySmall)
-    }
-}
-//endregion
-
-//region Constants
-private const val SAMPLE_DESCRIPTION =
-    "This request asks to distribute emergency food baskets to displaced families in the northern neighborhoods. " +
-            "It includes a list of required supplies (rice, flour, oil), target beneficiary groups, estimated cost, suggested transportation plan and suggested media coverage. " +
-            "Please review attached contracts and provide approval so the project coordinator can start procurement and logistics. This description is intentionally long to show the expandable behavior."
-//endregion
 
 //region Previews
 @Preview(showSystemUi = true)
 @Composable
 private fun InitiativeBornScreenPreview() {
-    val members = remember {
-        listOf(
-            TeamMember(
-                name = "Aisha Al-Masri",
-                role = "Field Coordinator",
-                image = R.drawable.reach_logo,
-                availability = Availability.Available
-            ),
-            TeamMember(
-                name = "Yousef N.",
-                role = "Project Coordinator",
-                image = R.drawable.reach_logo,
-                availability = Availability.Busy,
-            ),
-            TeamMember(
-                name = "Samar H.",
-                role = "Photographer",
-                image = R.drawable.reach_logo,
-                availability = Availability.Offline,
-            )
-        )
-    }
+    val sampleDescription =
+        "This request asks to distribute emergency food baskets to displaced families in the northern neighborhoods. " +
+                "It includes a list of required supplies (rice, flour, oil), target beneficiary groups, estimated cost, suggested transportation plan and suggested media coverage. " +
+                "Please review attached contracts and provide approval so the project coordinator can start procurement and logistics. This description is intentionally long to show the expandable behavior."
 
     RRSTheme {
         InitiativeBornScreen(
-            initiative = Initiative(
+            /*initiative = Initiative(
+                id = "",
                 title = "Emergency Food Distribution - North Gaza",
-                description = SAMPLE_DESCRIPTION,
-                origin = "Outer Office (USA)",
-                requestor = "Relief Fund Org",
-                date = "15 Sep 2025",
-                members = members
-            )
+                description = sampleDescription,
+                startDate = 0L,
+                endDate = 0L,
+                status = "Running",
+                coordinatorId = "",
+                executorId = "",
+            ),*/
+            sharedViewModel = hiltViewModel()
         )
     }
 }

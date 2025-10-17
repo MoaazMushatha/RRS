@@ -76,4 +76,7 @@ dependencies {
 
     // kotlinx-serialization
     implementation(libs.kotlinx.serialization.json)
+
+    // coil
+    implementation(libs.coil.compose)
 }

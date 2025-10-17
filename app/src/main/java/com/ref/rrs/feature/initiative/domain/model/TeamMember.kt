@@ -1,10 +1,9 @@
 package com.ref.rrs.feature.initiative.domain.model
 
 data class TeamMember(
+    val id: String,
     val name: String,
-    val role: String,
-    val image: Int?,
-    val availability: Availability
+    val role: Role,
+    val phone: String,
+    val imageUrl: String,
 )
-
-enum class Availability { Available, Busy, Offline, OnLeave }

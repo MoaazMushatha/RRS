@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,10 +35,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ref.rrs.R
-import com.ref.rrs.feature.initiative.domain.model.Availability
 import com.ref.rrs.feature.initiative.domain.model.Initiative
-import com.ref.rrs.feature.initiative.domain.model.TeamMember
 import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
 import com.ref.rrs.feature.initiative.presentation.components.setStatusBarColor
 import com.ref.rrs.feature.initiative.presentation.initiative_screen.components.HorizontalStepper
@@ -56,176 +57,170 @@ import kotlinx.coroutines.launch
 //region InitiativeScreen Composable
 @Composable
 fun InitiativeScreen(
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    viewModel: InitiativeScreenViewModel = hiltViewModel(),
+    onBack: () -> Unit
 ) {
     setStatusBarColor(color = Color(0xFFF6F2EC))
     setNavigationBarColor(color = Color(0xFFEFEADF))
 
-    var selectedIndex by remember { mutableIntStateOf(0) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
 
     val steps = listOf(
         Step(
             title = "Born",
-            status = StepStatus.Completed,
-            onClick = { selectedIndex = 0 }
+            status = StepStatus.Current,
+            onClick = { viewModel.onAction(InitiativeScreenAction.OnSelectedIndexChange(0)) }
         ),
         Step(
             title = "Coordinating",
-            status = StepStatus.Completed,
-            onClick = { selectedIndex = 1 }
+            status = StepStatus.Coming,
+            onClick = { viewModel.onAction(InitiativeScreenAction.OnSelectedIndexChange(1)) }
         ),
         Step(
             title = "Execution",
-            status = StepStatus.Current,
-            onClick = { selectedIndex = 2 }
-        )/*,
-        Step(
-            title = "Report",
             status = StepStatus.Coming,
-            onClick = { selectedIndex = 3 }
-        )*/
+            onClick = { viewModel.onAction(InitiativeScreenAction.OnSelectedIndexChange(2)) }
+        )
     )
 
     LaunchedEffect(Unit) {
         val currentStepIndex = steps.indexOfFirst { it.status == StepStatus.Current }
-        selectedIndex = if(currentStepIndex < 0) 0 else currentStepIndex
+        val selectedIndex = if (currentStepIndex < 0) 0 else currentStepIndex
+        viewModel.onAction(InitiativeScreenAction.OnSelectedIndexChange(selectedIndex))
     }
 
-    val pagerState = rememberPagerState(initialPage = selectedIndex, pageCount = { steps.size })
+    val pagerState =
+        rememberPagerState(initialPage = state.selectedIndex, pageCount = { steps.size })
     val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(selectedIndex) {
-        pagerState.animateScrollToPage(selectedIndex)
+    LaunchedEffect(state.selectedIndex) {
+        pagerState.animateScrollToPage(state.selectedIndex)
     }
 
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.currentPage }
             .distinctUntilChanged()
-            .collect { page -> selectedIndex = page }
+            .collect { page ->
+                viewModel.onAction(InitiativeScreenAction.OnSelectedIndexChange(page))
+            }
     }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = Color(0xFFF6F2EC)
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(top = 24.dp)
-        ) {
-            Row(
+        if (state.loading) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
+                    .fillMaxSize(),
+                contentAlignment = Alignment.Center
             ) {
-                IconButton(
-                    onClick = {
-
-                    }
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_arrow_backward),
-                        contentDescription = "Go bock"
-                    )
-                }
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    text = "Dashboard",
-                    color = RrsGray900,
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold
+                CircularProgressIndicator(
+                    color = RrsOrange
                 )
             }
-            Spacer(modifier = Modifier.height(16.dp))
-            HorizontalStepper(
+        } else {
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth(),
-                steps = steps,
-                completeColor = RrsOrange,
-                incompleteColor = RrsOrange.copy(0.3f),
-                titleColor = RrsGray900,
-                selectedIndex = selectedIndex,
-                onSelectedIndexChange = { selectedIndex = it }
-            )
-            Spacer(
-                modifier = Modifier
-                    .height(1.dp)
-                    .background(MaterialTheme.colorScheme.outline)
-            )
-            HorizontalPager(
-                state = pagerState,
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxWidth()
-            ) { page ->
-                when (page) {
-                    0 -> InitiativeBornScreen(initiative = Initiative(
-                            title = "Emergency Food Distribution - North Gaza",
-                            description = SAMPLE_DESCRIPTION,
-                            origin = "Outer Office (USA)",
-                            requestor = "Relief Fund Org",
-                            date = "15 Sep 2025",
-                            members = listOf(
-                                TeamMember(
-                                    name = "Aisha Al-Masri",
-                                    role = "Field Coordinator",
-                                    image = R.drawable.reach_logo,
-                                    availability = Availability.Available
-                                ),
-                                TeamMember(
-                                    name = "Yousef N.",
-                                    role = "Project Coordinator",
-                                    image = R.drawable.reach_logo,
-                                    availability = Availability.Busy,
-                                ),
-                                TeamMember(
-                                    name = "Samar H.",
-                                    role = "Photographer",
-                                    image = R.drawable.reach_logo,
-                                    availability = Availability.Offline,
-                                )
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(top = 24.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(
+                        onClick = onBack
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_arrow_backward),
+                            contentDescription = "Go bock"
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(16.dp))
+                    Text(
+                        text = "Dashboard",
+                        color = RrsGray900,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                HorizontalStepper(
+                    modifier = Modifier
+                        .fillMaxWidth(),
+                    steps = steps,
+                    completeColor = RrsOrange,
+                    incompleteColor = RrsOrange.copy(0.3f),
+                    titleColor = RrsGray900,
+                    selectedIndex = state.selectedIndex,
+                    onSelectedIndexChange = {
+                        viewModel.onAction(
+                            InitiativeScreenAction.OnSelectedIndexChange(
+                                it
                             )
-                        ))
-                    1 -> InitiativeCoordinatingScreen(
-                        onOpenResources = {},
-                        onOpenAttachments = {},
-                        onOpenTransport = {},
-                        onOpenPhotographers = {}
-                    )
-                    2 -> InitiativeExecutionScreen(
-                        percentComplete = 37,
-                        beneficiariesCount = 2400,
-                        volunteersCount = 7,
-                        onOpenDistributionChecklist = {},
-                        onOpenReceivingList = {},
-                        onOpenVolunteersList = {},
-                        onOpenMediaGallery = {},
-                        onOpenBeneficiariesList = {},
-                        onOpenPhotographersList = {}
-                    )
-                    else -> Box(modifier = Modifier.fillMaxSize())
+                        )
+                    }
+                )
+                Spacer(
+                    modifier = Modifier
+                        .height(1.dp)
+                        .background(MaterialTheme.colorScheme.outline)
+                )
+                HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                ) { page ->
+                    when (page) {
+                        0 -> InitiativeBornScreen(sharedViewModel = viewModel)
+
+                        1 -> InitiativeCoordinatingScreen(
+                            onOpenResources = {},
+                            onOpenAttachments = {},
+                            onOpenTransport = {},
+                            onOpenPhotographers = {}
+                        )
+
+                        2 -> InitiativeExecutionScreen(
+                            percentComplete = 37,
+                            beneficiariesCount = 2400,
+                            volunteersCount = 7,
+                            onOpenDistributionChecklist = {},
+                            onOpenReceivingList = {},
+                            onOpenVolunteersList = {},
+                            onOpenMediaGallery = {},
+                            onOpenBeneficiariesList = {},
+                            onOpenPhotographersList = {}
+                        )
+
+                        else -> Box(modifier = Modifier.fillMaxSize())
+                    }
                 }
+                BottomStageNavigation(
+                    currentIndex = state.selectedIndex,
+                    total = steps.size,
+                    title = steps.getOrNull(state.selectedIndex)?.title ?: "",
+                    onPrev = {
+                        coroutineScope.launch {
+                            viewModel.onAction(InitiativeScreenAction.OnSelectedIndexChange(state.selectedIndex - 1))
+                            val prev = (state.selectedIndex).coerceAtLeast(0)
+                            pagerState.animateScrollToPage(prev)
+                        }
+                    },
+                    onNext = {
+                        coroutineScope.launch {
+                            viewModel.onAction(InitiativeScreenAction.OnSelectedIndexChange(state.selectedIndex + 1))
+                            val next = (state.selectedIndex).coerceAtMost(steps.size - 1)
+                            pagerState.animateScrollToPage(next)
+                        }
+                    }
+                )
             }
-            BottomStageNavigation(
-                currentIndex = selectedIndex,
-                total = steps.size,
-                title = steps.getOrNull(selectedIndex)?.title ?: "",
-                onPrev = {
-                    coroutineScope.launch {
-                        selectedIndex--
-                        val prev = (selectedIndex).coerceAtLeast(0)
-                        pagerState.animateScrollToPage(prev)
-                    }
-                },
-                onNext = {
-                    coroutineScope.launch {
-                        selectedIndex++
-                        val next = (selectedIndex).coerceAtMost(steps.size - 1)
-                        pagerState.animateScrollToPage(next)
-                    }
-                }
-            )
         }
     }
 }
@@ -288,19 +283,14 @@ private fun BottomStageNavigation(
 }
 //endregion
 
-//region Constants
-private const val SAMPLE_DESCRIPTION =
-    "This request asks to distribute emergency food baskets to displaced families in the northern neighborhoods. " +
-            "It includes a list of required supplies (rice, flour, oil), target beneficiary groups, estimated cost, suggested transportation plan and suggested media coverage. " +
-            "Please review attached contracts and provide approval so the project coordinator can start procurement and logistics. This description is intentionally long to show the expandable behavior."
-//endregion
-
 //region Previews
 @Preview(showSystemUi = true)
 @Composable
 private fun InitiativeScreenPreview() {
     RRSTheme {
-        InitiativeScreen()
+        InitiativeScreen(
+            onBack = {}
+        )
     }
 }
 //endregion

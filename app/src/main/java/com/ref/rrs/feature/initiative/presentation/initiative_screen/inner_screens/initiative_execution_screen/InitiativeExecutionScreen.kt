@@ -108,7 +108,7 @@ fun InitiativeExecutionScreen(
                 }
                 item {
                     DataCard(
-                        title = "Receiving supply",
+                        title = "Receiving supplies",
                         subtitle = "Expected 3 pallets",
                         countText = if (suppliesReceived) "Received" else "Pending",
                         iconRes = R.drawable.ic_attachment,
