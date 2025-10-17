@@ -84,15 +84,14 @@ class CreateInitiativeViewModel @Inject constructor(
     private suspend fun loadUsersByRole(
         role: UserRole,
         onUsersLoaded: (List<User>) -> Unit,
-        onSelectFirst: (User) -> Unit
     ) {
         when (val result = userRepository.getUsersByRole(role)) {
             is Resource.Success -> {
                 val list = result.data ?: emptyList()
                 onUsersLoaded(list)
-                if (!isEditMode && list.isNotEmpty() && _initiativeState.value.coordinatorId.isBlank()) {
-                    onSelectFirst(list.first())
-                }
+//                if (!isEditMode && list.isNotEmpty() && _initiativeState.value.coordinatorId.isBlank()) {
+//                    onSelectFirst(list.first())
+//                }
             }
             is Resource.Error -> _errorMessage.value = result.message
             Resource.Loading -> TODO()
@@ -103,13 +102,11 @@ class CreateInitiativeViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             try {
-                loadUsersByRole(UserRole.COORDINATOR, { _coordinators.value = it }) { user ->
-                    if (_initiativeState.value.coordinatorId.isBlank()) updateCoordinator(user)
-                }
-
-                loadUsersByRole(UserRole.EXECUTER, { _executors.value = it }) { user ->
-                    if (_initiativeState.value.executorId.isBlank()) updateExecutor(user)
-                }
+                loadUsersByRole(UserRole.COORDINATOR, { _coordinators.value = it })
+                loadUsersByRole(UserRole.EXECUTER, { _executors.value = it })
+//                { user ->
+//                    if (_initiativeState.value.executorId.isBlank()) updateExecutor(user)
+//                }
             } catch (e: Exception) {
                 _errorMessage.value = "فشل في تحميل المستخدمين: ${e.message}"
             } finally {
@@ -128,10 +125,10 @@ class CreateInitiativeViewModel @Inject constructor(
     fun updateStartDate(date: Date) = updateState { it.copy(startDate = date) }
     fun updateEndDate(date: Date) = updateState { it.copy(endDate = date) }
     fun updateCoordinator(user: User) = updateState {
-        it.copy(coordinatorId = user.uid, coordinatorName = user.fullName)
+        it.copy(coordinatorId = user.uid)
     }
     fun updateExecutor(user: User) = updateState {
-        it.copy(executorId = user.uid, executorName = user.fullName)
+        it.copy(executorId = user.uid)
     }
 
     fun clearMessages() {
@@ -158,7 +155,6 @@ class CreateInitiativeViewModel @Inject constructor(
         viewModelScope.launch {
             _isLoading.value = true
             clearMessages()
-
 
             val operation: suspend (Initiative) -> Resource<*> =
                 if (isEditMode) {

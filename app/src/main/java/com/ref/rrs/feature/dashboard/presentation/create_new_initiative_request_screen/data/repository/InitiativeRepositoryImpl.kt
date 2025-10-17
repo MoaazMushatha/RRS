@@ -4,6 +4,7 @@ package com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request
 
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.Timestamp
+import com.google.firebase.auth.FirebaseAuth
 import com.ref.rrs.feature.dashboard.domain.model.Initiative
 import com.ref.rrs.feature.dashboard.domain.model.InitiativeCategory
 import com.ref.rrs.feature.dashboard.domain.model.InitiativeStatus
@@ -15,13 +16,18 @@ import javax.inject.Inject
 import java.util.*
 
 class InitiativeRepositoryImpl @Inject constructor(
-    private val firestore: FirebaseFirestore
+    private val firestore: FirebaseFirestore,
+    private val auth: FirebaseAuth
+
 ) : InitiativeRepository {
 
     override suspend fun addInitiative(initiative: Initiative): Resource<String> {
         return try {
+
             val documentRef = firestore.collection("initiatives").document()
             val initiativeId = documentRef.id
+
+            val currentUser = auth.currentUser
 
             val initiativeData = hashMapOf(
                 "id" to initiativeId,
@@ -31,9 +37,8 @@ class InitiativeRepositoryImpl @Inject constructor(
                 "startDate" to Timestamp(initiative.startDate ?: Date()),
                 "endDate" to Timestamp(initiative.endDate ?: Date()),
                 "coordinatorId" to initiative.coordinatorId,
-                "coordinatorName" to initiative.coordinatorName,
                 "executorId" to initiative.executorId,
-                "executorName" to initiative.executorName,
+                "createdBy" to currentUser,
                 "createdAt" to Timestamp(Date()),
                 "status" to initiative.status.name
             )
@@ -87,9 +92,7 @@ class InitiativeRepositoryImpl @Inject constructor(
                 "startDate" to Timestamp(initiative.startDate ?: Date()),
                 "endDate" to Timestamp(initiative.endDate ?: Date()),
                 "coordinatorId" to initiative.coordinatorId,
-                "coordinatorName" to initiative.coordinatorName,
                 "executorId" to initiative.executorId,
-                "executorName" to initiative.executorName,
                 "status" to initiative.status.name
             )
 
@@ -142,9 +145,7 @@ class InitiativeRepositoryImpl @Inject constructor(
             startDate = getTimestamp("startDate")?.toDate(),
             endDate = getTimestamp("endDate")?.toDate(),
             coordinatorId = getString("coordinatorId") ?: "",
-            coordinatorName = getString("coordinatorName") ?: "",
             executorId = getString("executorId") ?: "",
-            executorName = getString("executorName") ?: "",
             createdAt = getTimestamp("createdAt")?.toDate() ?: Date(),
             status = InitiativeStatus.valueOf(getString("status") ?: "TO_BE_MADE")
         )

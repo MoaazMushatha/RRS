@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ref.rrs.feature.dashboard.domain.model.Initiative
-import com.ref.rrs.feature.dashboard.domain.model.InitiativeUI
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
@@ -64,7 +63,6 @@ fun InitiativeCard(
     var expanded by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
-    // نحتاج Box علشان نربط ال DropdownMenu
     Box {
         Card(
             modifier = Modifier
@@ -102,7 +100,7 @@ fun InitiativeCard(
                         Text(item.title, fontWeight = FontWeight.SemiBold, color = RrsGray900)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            item.coordinatorName.ifBlank { "No coordinator" },
+                            item.coordinatorId.ifBlank { "No coordinator" },
                             color = RrsGray700,
                             fontSize = 12.sp
                         )

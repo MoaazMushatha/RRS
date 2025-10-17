@@ -24,9 +24,8 @@ data class Initiative(
     val startDate: Date? = null,
     val endDate: Date? = null,
     val coordinatorId: String = "",
-    val coordinatorName: String = "",
     val executorId: String = "",
-    val executorName: String = "",
+    val createdBy: String = "",
     val createdAt: Date = Date(),
     val status: InitiativeStatus = InitiativeStatus.ToBeMade
 )
