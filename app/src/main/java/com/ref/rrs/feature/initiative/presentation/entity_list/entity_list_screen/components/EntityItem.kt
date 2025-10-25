@@ -1,6 +1,5 @@
 package com.ref.rrs.feature.initiative.presentation.entity_list.entity_list_screen.components
 
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,12 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
 import com.ref.rrs.R
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
@@ -38,7 +37,7 @@ import com.ref.rrs.ui.theme.RrsOrange
 fun <T> EntityItem(
     onItemClick: (T) -> Unit,
     item: T,
-    getItemAvatarRes: (T) -> Int?,
+    getItemImageUrl: (T) -> String,
     getItemTitle: (T) -> String,
     getItemSubtitle: (T) -> String
 ) {
@@ -49,7 +48,6 @@ fun <T> EntityItem(
             .clip(RoundedCornerShape(16.dp))
             .background(Color.White)
             .clickable(role = Role.Button) {
-                /* open detail/edit */
                 onItemClick(item)
             }
             .padding(12.dp),
@@ -57,7 +55,6 @@ fun <T> EntityItem(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val avatar = getItemAvatarRes(item)
             Box(
                 modifier = Modifier
                     .size(56.dp)
@@ -65,19 +62,11 @@ fun <T> EntityItem(
                     .background(RrsOrange.copy(alpha = 0.06f)),
                 contentAlignment = Alignment.Center
             ) {
-                if (avatar != null) {
-                    Image(
-                        painter = painterResource(id = avatar),
-                        contentDescription = getItemTitle(item),
-                        modifier = Modifier.size(44.dp)
-                    )
-                } else {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_star),
-                        contentDescription = null,
-                        tint = RrsOrange
-                    )
-                }
+                AsyncImage(
+                    model = getItemImageUrl(item),
+                    contentDescription = getItemTitle(item),
+                    modifier = Modifier.size(45.dp)
+                )
             }
 
             Spacer(modifier = Modifier.width(12.dp))
@@ -88,13 +77,15 @@ fun <T> EntityItem(
                     fontWeight = FontWeight.SemiBold,
                     color = RrsGray900
                 )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    getItemSubtitle(item),
-                    color = RrsGray700,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                if(getItemSubtitle(item).isNotBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        getItemSubtitle(item),
+                        color = RrsGray700,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }

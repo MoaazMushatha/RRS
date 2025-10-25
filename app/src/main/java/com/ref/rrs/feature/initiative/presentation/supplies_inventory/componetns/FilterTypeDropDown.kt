@@ -1,4 +1,4 @@
-package com.ref.rrs.feature.initiative.presentation.resource_enventory.componetns
+package com.ref.rrs.feature.initiative.presentation.supplies_inventory.componetns
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer

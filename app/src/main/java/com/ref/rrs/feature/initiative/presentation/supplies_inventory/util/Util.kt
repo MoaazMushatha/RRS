@@ -1,12 +1,13 @@
-package com.ref.rrs.feature.initiative.presentation.resource_enventory.util
+package com.ref.rrs.feature.initiative.presentation.supplies_inventory.util
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import java.time.format.DateTimeFormatter
+import java.text.SimpleDateFormat
+import java.util.Locale
 import kotlin.math.abs
 
 object Util {
-    val dateFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy")
+    val dateFormatter: SimpleDateFormat = SimpleDateFormat("dd M, yyyy", Locale.ROOT)
 
     fun colorForString(key: String): Color {
         val h = abs(key.hashCode()) % 360

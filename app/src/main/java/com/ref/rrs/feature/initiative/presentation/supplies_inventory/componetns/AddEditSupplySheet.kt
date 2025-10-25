@@ -1,4 +1,4 @@
-package com.ref.rrs.feature.initiative.presentation.resource_enventory.componetns
+package com.ref.rrs.feature.initiative.presentation.supplies_inventory.componetns
 
 import android.widget.Toast
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -31,6 +31,7 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -40,10 +41,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.ref.rrs.feature.initiative.domain.model.Supply
-import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.dateFormatter
+import com.ref.rrs.feature.initiative.presentation.supplies_inventory.util.Util.dateFormatter
 import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
-import java.util.UUID
+import java.time.ZoneId
+import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,15 +65,14 @@ fun AddEditSupplySheet(
     var supplierName by remember { mutableStateOf(initial?.supplierName ?: "") }
     var supplierAddress by remember { mutableStateOf(initial?.supplierAddress ?: "") }
     var supplierPhone by remember { mutableStateOf(initial?.supplierPhone ?: "") }
-    var eta by remember { mutableStateOf(initial?.expectedArrival) }
-    var etaString by remember { mutableStateOf("") }
+    var eta by remember { mutableLongStateOf(initial?.expectedArrivalTimestamp ?: 0L) }
     var notes by remember { mutableStateOf(initial?.notes ?: "") }
 
     val isValid = remember(
         name,
         qtyText,
-        etaString
-    ) { name.isNotBlank() && qtyText.isNotBlank() && etaString.isNotBlank() }
+        eta
+    ) { name.isNotBlank() && qtyText.isNotBlank() && eta > 0L }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -129,7 +130,7 @@ fun AddEditSupplySheet(
             }
             item {
                 OutlinedTextField(
-                    value = eta?.format(dateFormatter) ?: "",
+                    value = if(eta > 0L) dateFormatter.format(Date(eta)) else "",
                     onValueChange = {},
                     label = { Text(text = "ETA (Expected Time Arrival)") },
                     readOnly = true,
@@ -264,14 +265,15 @@ fun AddEditSupplySheet(
                     Button(
                         onClick = {
                             val item = Supply(
-                                id = initial?.id ?: UUID.randomUUID().toString(),
+                                id = initial?.id ?: "",
                                 name = name.trim(),
                                 quantity = qtyText.toIntOrNull() ?: 0,
-                                supplierName = supplierName.ifBlank { null },
-                                supplierAddress = supplierAddress.ifBlank { null },
-                                supplierPhone = supplierPhone.ifBlank { null },
-                                expectedArrival = eta,
-                                notes = notes.ifBlank { null }
+                                supplierName = supplierName,
+                                supplierAddress = supplierAddress,
+                                supplierPhone = supplierPhone,
+                                expectedArrivalTimestamp = eta,
+                                delivered = false,
+                                notes = notes
                             )
                             onSave(item)
                         },
@@ -287,22 +289,15 @@ fun AddEditSupplySheet(
 
     if (showDatePickerDialog) {
         DatePickerDialog(
-            onDismissRequest = {
-                etaString = ""
-                showDatePickerDialog = false
-            },
+            onDismissRequest = { showDatePickerDialog = false },
             confirmButton = {
                 Button(
                     onClick = {
-                        eta = datePickerState.getSelectedDate()
-                        if (eta == null)
-                            Toast.makeText(
-                                context,
-                                "You need to select a date for ETA!",
-                                Toast.LENGTH_SHORT
-                            ).show()
+                        val etaInstant = datePickerState.getSelectedDate()?.atStartOfDay(ZoneId.systemDefault())?.toInstant()
+                        if (etaInstant == null)
+                            Toast.makeText(context, "You need to select a date for ETA!", Toast.LENGTH_SHORT).show()
                         else {
-                            etaString = eta!!.format(dateFormatter)
+                            eta = Date.from(etaInstant).time
                             showDatePickerDialog = false
                         }
                     },
@@ -313,10 +308,7 @@ fun AddEditSupplySheet(
             },
             dismissButton = {
                 TextButton(
-                    onClick = {
-                        etaString = ""
-                        showDatePickerDialog = false
-                    },
+                    onClick = { showDatePickerDialog = false },
                     colors = ButtonDefaults.textButtonColors(contentColor = RrsOrange)
                 ) {
                     Text("Cancel")

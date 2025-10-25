@@ -1,6 +1,7 @@
 package com.ref.rrs.feature.initiative.di
 
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.storage.FirebaseStorage
 import com.ref.rrs.feature.initiative.data.repository.InitiativeRepositoryImpl
 import com.ref.rrs.feature.initiative.domain.repository.InitiativeRepository
 import dagger.Module
@@ -16,8 +17,9 @@ object InitiativeModule {
     @Provides
     @Singleton
     fun provideInitiativeRepository(
-        firestore: FirebaseFirestore
+        firestore: FirebaseFirestore,
+        storage: FirebaseStorage
     ): InitiativeRepository {
-        return InitiativeRepositoryImpl(firestore)
+        return InitiativeRepositoryImpl(firestore, storage)
     }
 }

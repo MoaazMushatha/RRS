@@ -1,6 +1,8 @@
-package com.ref.rrs.feature.initiative.presentation.resource_enventory.componetns
+package com.ref.rrs.feature.initiative.presentation.supplies_inventory.componetns
 
 import android.widget.Toast
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.TextSelectionColors
@@ -33,34 +38,43 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.ref.rrs.feature.initiative.domain.model.Supply
 import com.ref.rrs.feature.initiative.domain.model.Transport
 import com.ref.rrs.feature.initiative.domain.model.TransportStatus
-import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.dateFormatter
+import com.ref.rrs.feature.initiative.presentation.supplies_inventory.util.Util.dateFormatter
+import com.ref.rrs.ui.theme.RrsGray400
+import com.ref.rrs.ui.theme.RrsGray700
+import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
-import java.util.UUID
+import java.time.ZoneId
+import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditTransportSheet(
     initial: Transport?,
+    supplies: List<Supply>,
     onDismiss: () -> Unit,
-    onSave: (Transport) -> Unit
+    onSave: (transport: Transport) -> Unit
 ) {
-    var shippedName by remember { mutableStateOf(initial?.shippedItemName ?: "") }
+    var selectedSupplyId by remember { mutableStateOf(initial?.supplyId ?: "") }
     var capacityText by remember { mutableStateOf(initial?.capacityUnits?.toString() ?: "") }
-    var eta by remember { mutableStateOf(initial?.eta) }
-    var etaString by remember { mutableStateOf("") }
-    var selectedStatus by remember { mutableStateOf(initial?.status ?: TransportStatus.IN_TRANSIT) }
+    var eta by remember { mutableLongStateOf(initial?.eta ?: 0L) }
+    var driverName by remember { mutableStateOf(initial?.driverName ?: "") }
     var phoneNumber by remember { mutableStateOf(initial?.phoneNumber ?: "") }
+    var selectedStatus by remember { mutableStateOf(initial?.status ?: TransportStatus.IN_TRANSIT) }
 
     var showDatePickerDialog by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -79,27 +93,52 @@ fun AddEditTransportSheet(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            OutlinedTextField(
-                value = shippedName,
-                onValueChange = { shippedName = it },
-                label = {
-                    Text("Shipped item")
-                },
-                shape = RoundedCornerShape(percent = 100),
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = RrsOrangeDark,
-                    unfocusedBorderColor = RrsOrange,
-                    focusedLabelColor = RrsOrangeDark,
-                    cursorColor = RrsOrange,
-                    selectionColors = TextSelectionColors(
-                        handleColor = RrsOrange,
-                        backgroundColor = RrsOrange.copy(alpha = 0.2f)
-                    )
-                ),
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-            )
+                    .padding(vertical = 8.dp)
+            ) {
+                Text(
+                    text = "Choose the item",
+                    color = RrsGray900,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(Modifier.height(8.dp))
+                if(supplies.isEmpty()) {
+                    Text(
+                        text = "No supplies yet to transport for this initiative!",
+                        color = RrsGray400,
+                        modifier = Modifier
+                            .padding(start = 8.dp)
+                    )
+                } else {
+                    LazyRow(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(supplies) { supply ->
+                            Text(
+                                text = supply.name,
+                                modifier = Modifier
+                                    .widthIn(max = 200.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (selectedSupplyId == supply.id) RrsOrange else RrsGray700,
+                                        shape = RoundedCornerShape(16.dp)
+                                    )
+                                    .clickable {
+                                        selectedSupplyId =
+                                            if (selectedSupplyId == supply.id) "" else supply.id
+                                    }
+                                    .padding(8.dp),
+                                color = if (selectedSupplyId == supply.id) RrsOrange else RrsGray700
+                            )
+                        }
+                    }
+                }
+            }
             OutlinedTextField(
                 value = capacityText,
                 onValueChange = { capacityText = it.filter { ch -> ch.isDigit() } },
@@ -125,7 +164,7 @@ fun AddEditTransportSheet(
                     .fillMaxWidth()
             )
             OutlinedTextField(
-                value = eta?.format(dateFormatter) ?: "",
+                value = if (eta > 0L) dateFormatter.format(Date(eta)) else "",
                 onValueChange = {},
                 modifier = Modifier
                     .fillMaxWidth(),
@@ -153,6 +192,27 @@ fun AddEditTransportSheet(
                         backgroundColor = RrsOrange.copy(alpha = 0.2f)
                     )
                 )
+            )
+            OutlinedTextField(
+                value = driverName,
+                onValueChange = { driverName = it },
+                label = {
+                    Text("Driver name")
+                },
+                shape = RoundedCornerShape(percent = 100),
+                singleLine = true,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = RrsOrangeDark,
+                    unfocusedBorderColor = RrsOrange,
+                    focusedLabelColor = RrsOrangeDark,
+                    cursorColor = RrsOrange,
+                    selectionColors = TextSelectionColors(
+                        handleColor = RrsOrange,
+                        backgroundColor = RrsOrange.copy(alpha = 0.2f)
+                    )
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
             )
             OutlinedTextField(
                 value = phoneNumber,
@@ -216,8 +276,8 @@ fun AddEditTransportSheet(
                 Spacer(Modifier.width(8.dp))
                 Button(
                     onClick = {
-                        if (shippedName.trim().isBlank()) {
-                            Toast.makeText(context, "Shipped name is required", Toast.LENGTH_SHORT)
+                        if (selectedSupplyId.trim().isBlank()) {
+                            Toast.makeText(context, "You need to select an item to transport", Toast.LENGTH_SHORT)
                                 .show()
                             return@Button
                         }
@@ -226,21 +286,26 @@ fun AddEditTransportSheet(
                                 .show()
                             return@Button
                         }
-                        if(phoneNumber.trim().isBlank()) {
+                        if (driverName.trim().isBlank()) {
+                            Toast.makeText(context, "Driver name is required", Toast.LENGTH_SHORT)
+                                .show()
+                            return@Button
+                        }
+                        if (phoneNumber.trim().isBlank()) {
                             Toast.makeText(context, "Phone number is required", Toast.LENGTH_SHORT)
                                 .show()
                             return@Button
                         }
-                        if (etaString.isBlank()) {
+                        if (eta == 0L) {
                             Toast.makeText(context, "ETA is required", Toast.LENGTH_SHORT).show()
                             return@Button
                         }
                         val item = Transport(
-                            id = initial?.id ?: UUID.randomUUID().toString(),
-                            shippedItemName = shippedName,
+                            id = initial?.id ?: "",
+                            driverName = driverName,
+                            supplyId = selectedSupplyId,
                             capacityUnits = capacityText.toInt(),
                             eta = eta,
-                            assignments = emptyList(),
                             status = selectedStatus,
                             phoneNumber = phoneNumber
                         )
@@ -260,15 +325,18 @@ fun AddEditTransportSheet(
             confirmButton = {
                 Button(
                     onClick = {
-                        eta = datePickerState.getSelectedDate()
-                        if (eta == null)
+                        val etaInstant =
+                            datePickerState.getSelectedDate()?.atStartOfDay(ZoneId.systemDefault())
+                                ?.toInstant()
+                        if (etaInstant == null)
                             Toast.makeText(
                                 context,
                                 "You need to select a date for ETA!",
                                 Toast.LENGTH_SHORT
                             ).show()
                         else {
-                            etaString = eta!!.format(dateFormatter)
+                            /*etaString = eta!!.format(dateFormatter)*/
+                            eta = Date.from(etaInstant).time
                             showDatePickerDialog = false
                         }
                     },

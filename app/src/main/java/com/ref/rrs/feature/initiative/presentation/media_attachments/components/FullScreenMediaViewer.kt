@@ -95,7 +95,7 @@ fun FullScreenMediaViewer(
         onDismissRequest = onClose
     ) {
         Image(
-            painter = painterResource(item.image),
+            painter = painterResource(item.imageUrl),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier

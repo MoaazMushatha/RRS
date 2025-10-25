@@ -1,0 +1,84 @@
+package com.ref.rrs.feature.initiative.presentation.entity_list.entity_list_screen
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ref.rrs.feature.initiative.domain.model.Entity
+import com.ref.rrs.feature.initiative.domain.repository.InitiativeRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class EntityListScreenViewModel @Inject constructor(
+    private val repository: InitiativeRepository
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(EntityListScreenState<Entity>())
+    val state = _state.asStateFlow()
+
+    fun onAction(action: EntityListScreenAction) {
+        when (action) {
+            is EntityListScreenAction.OnQueryChange -> {
+                _state.update {
+                    it.copy(
+                        query = action.query
+                    )
+                }
+            }
+
+            is EntityListScreenAction.OnPhotographersRequested -> {
+                viewModelScope.launch {
+                    _state.update { it.copy(
+                        loading = true
+                    ) }
+                    val photographers = repository.getAllPhotographersOfInitiative(initiativeId = action.initiativeId)
+                    _state.update {
+                        it.copy(
+                            items = photographers,
+                            loading = false
+                        )
+                    }
+                }
+            }
+
+            is EntityListScreenAction.OnBeneficiariesRequested -> {
+                viewModelScope.launch {
+                    _state.update { it.copy(
+                        loading = true
+                    ) }
+                    val beneficiaries = repository.getAllBeneficiariesOfInitiative(initiativeId = action.initiativeId)
+                    _state.update {
+                        it.copy(
+                            items = beneficiaries,
+                            loading = false
+                        )
+                    }
+                }
+            }
+
+            is EntityListScreenAction.OnVolunteersRequested -> {
+                viewModelScope.launch {
+                    _state.update { it.copy(
+                        loading = true
+                    ) }
+                    val volunteers = repository.getAllVolunteersOfInitiative(initiativeId = action.initiativeId)
+                    _state.update {
+                        it.copy(
+                            items = volunteers,
+                            loading = false
+                        )
+                    }
+                }
+            }
+
+            is EntityListScreenAction.OnItemsChange<*> -> {
+                _state.update { it.copy(
+                    items = action.items as List<Entity>
+                ) }
+            }
+        }
+    }
+}

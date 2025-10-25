@@ -1,4 +1,4 @@
-package com.ref.rrs.feature.initiative.presentation.resource_enventory.componetns
+package com.ref.rrs.feature.initiative.presentation.supplies_inventory.componetns
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -23,15 +23,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.ref.rrs.feature.initiative.domain.model.Delivery
-import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.colorForString
-import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.dateFormatter
-import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.readableTextColor
+import com.ref.rrs.feature.initiative.domain.model.Supply
+import com.ref.rrs.feature.initiative.presentation.supplies_inventory.util.Util.colorForString
+import com.ref.rrs.feature.initiative.presentation.supplies_inventory.util.Util.dateFormatter
+import com.ref.rrs.feature.initiative.presentation.supplies_inventory.util.Util.readableTextColor
 import com.ref.rrs.ui.theme.RrsOrange
+import java.util.Date
 
 @Composable
 fun DeliveryCard(
-    delivery: Delivery,
+    delivery: Supply,
     onMarkReceived: (id: String, checked: Boolean) -> Unit
 ) {
     Card(
@@ -61,13 +62,13 @@ fun DeliveryCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(delivery.name, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        "${delivery.expectedQty} units • ${delivery.supplierName ?: "Unknown"}",
+                        "${delivery.quantity} units • ${delivery.supplierName}",
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
 
                 Checkbox(
-                    checked = delivery.received,
+                    checked = delivery.delivered,
                     onCheckedChange = { checked -> onMarkReceived(delivery.id, checked) },
                     colors = CheckboxDefaults.colors(
                         checkedColor = RrsOrange
@@ -78,7 +79,7 @@ fun DeliveryCard(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                delivery.expectedArrival?.format(dateFormatter) ?: "No ETA",
+                text = "ETA: ${dateFormatter.format(Date(delivery.expectedArrivalTimestamp))}",
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.fillMaxWidth()
             )

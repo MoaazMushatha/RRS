@@ -62,7 +62,7 @@ fun PhotoVideoCard(
         contentAlignment = Alignment.Center
     ) {
         Image(
-            painter = painterResource(mediaItem.image),
+            painter = painterResource(mediaItem.imageUrl),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = Modifier

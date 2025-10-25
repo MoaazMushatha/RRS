@@ -1,4 +1,4 @@
-package com.ref.rrs.feature.initiative.presentation.resource_enventory.componetns
+package com.ref.rrs.feature.initiative.presentation.supplies_inventory.componetns
 
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -28,10 +28,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.ref.rrs.R
 import com.ref.rrs.feature.initiative.domain.model.Supply
-import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.colorForString
-import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.dateFormatter
-import com.ref.rrs.feature.initiative.presentation.resource_enventory.util.Util.readableTextColor
+import com.ref.rrs.feature.initiative.presentation.supplies_inventory.util.Util.colorForString
+import com.ref.rrs.feature.initiative.presentation.supplies_inventory.util.Util.dateFormatter
+import com.ref.rrs.feature.initiative.presentation.supplies_inventory.util.Util.readableTextColor
 import com.ref.rrs.ui.theme.RrsOrange
+import java.util.Date
 
 @Composable
 fun SupplyCard(
@@ -91,7 +92,7 @@ fun SupplyCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    supply.expectedArrival?.format(dateFormatter) ?: "No ETA",
+                    dateFormatter.format(Date(supply.expectedArrivalTimestamp)),
                     style = MaterialTheme.typography.bodySmall
                 )
                 Row {

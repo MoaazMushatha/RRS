@@ -23,10 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ref.rrs.R
-import com.ref.rrs.feature.initiative.domain.model.Initiative
+import com.ref.rrs.feature.initiative.presentation.NavigationDestination
 import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
 import com.ref.rrs.feature.initiative.presentation.components.setStatusBarColor
 import com.ref.rrs.feature.initiative.presentation.initiative_screen.components.HorizontalStepper
@@ -59,7 +56,8 @@ import kotlinx.coroutines.launch
 fun InitiativeScreen(
     modifier: Modifier = Modifier,
     viewModel: InitiativeScreenViewModel = hiltViewModel(),
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onOpenDestination: (NavigationDestination) -> Unit
 ) {
     setStatusBarColor(color = Color(0xFFF6F2EC))
     setNavigationBarColor(color = Color(0xFFEFEADF))
@@ -180,22 +178,20 @@ fun InitiativeScreen(
                         0 -> InitiativeBornScreen(sharedViewModel = viewModel)
 
                         1 -> InitiativeCoordinatingScreen(
-                            onOpenResources = {},
+                            onOpenSupplies = { onOpenDestination(NavigationDestination.Coordinating.Supplies) },
                             onOpenAttachments = {},
-                            onOpenTransport = {},
-                            onOpenPhotographers = {}
+                            onOpenTransports = { onOpenDestination(NavigationDestination.Coordinating.Transports) },
+                            onOpenPhotographers = { onOpenDestination(NavigationDestination.Coordinating.Photographers) }
                         )
 
                         2 -> InitiativeExecutionScreen(
                             percentComplete = 37,
                             beneficiariesCount = 2400,
                             volunteersCount = 7,
-                            onOpenDistributionChecklist = {},
-                            onOpenReceivingList = {},
-                            onOpenVolunteersList = {},
+                            onOpenReceivingList = { onOpenDestination(NavigationDestination.Execution.ReceivingSupply) },
+                            onOpenVolunteersList = { onOpenDestination(NavigationDestination.Execution.VolunteersMissions) },
                             onOpenMediaGallery = {},
-                            onOpenBeneficiariesList = {},
-                            onOpenPhotographersList = {}
+                            onOpenBeneficiariesList = { onOpenDestination(NavigationDestination.Execution.Beneficiaries) },
                         )
 
                         else -> Box(modifier = Modifier.fillMaxSize())
@@ -289,7 +285,8 @@ private fun BottomStageNavigation(
 private fun InitiativeScreenPreview() {
     RRSTheme {
         InitiativeScreen(
-            onBack = {}
+            onBack = {},
+            onOpenDestination = {}
         )
     }
 }

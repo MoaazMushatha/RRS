@@ -51,10 +51,8 @@ fun InitiativeExecutionScreen(
     beneficiariesCount: Int,
     volunteersCount: Int,
     onOpenReceivingList: () -> Unit,
-    onOpenDistributionChecklist: () -> Unit,
     onOpenBeneficiariesList: () -> Unit,
     onOpenVolunteersList: () -> Unit,
-    onOpenPhotographersList: () -> Unit,
     onOpenMediaGallery: () -> Unit,
 ) {
     var suppliesReceived by remember { mutableStateOf(false) }
@@ -178,10 +176,8 @@ private fun InitiativeExecutionPreview() {
         beneficiariesCount = 1200,
         volunteersCount = 24,
         onOpenReceivingList = {},
-        onOpenDistributionChecklist = {},
         onOpenBeneficiariesList = {},
         onOpenVolunteersList = {},
-        onOpenPhotographersList = {},
         onOpenMediaGallery = {}
     )
 }

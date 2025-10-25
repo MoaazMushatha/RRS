@@ -10,3 +10,9 @@ data class User(
     val address: String,
     val image: String
 )
+
+enum class Role {
+    Admin,
+    Coordinator,
+    Executor
+}
