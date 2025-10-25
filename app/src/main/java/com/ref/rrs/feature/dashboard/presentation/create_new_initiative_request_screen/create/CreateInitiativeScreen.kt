@@ -71,7 +71,6 @@ fun CreateInitiativeScreen(
 
     val isFormValid by remember {
         derivedStateOf { viewModel.isFormValid(initiativeState) }
-
     }
 
 

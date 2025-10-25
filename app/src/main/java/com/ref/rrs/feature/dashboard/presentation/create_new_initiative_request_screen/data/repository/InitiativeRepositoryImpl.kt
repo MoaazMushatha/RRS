@@ -38,7 +38,7 @@ class InitiativeRepositoryImpl @Inject constructor(
                 "endDate" to Timestamp(initiative.endDate ?: Date()),
                 "coordinatorId" to initiative.coordinatorId,
                 "executorId" to initiative.executorId,
-                "createdBy" to currentUser,
+                "createdBy" to currentUser?.uid ,
                 "createdAt" to Timestamp(Date()),
                 "status" to initiative.status.name
             )
