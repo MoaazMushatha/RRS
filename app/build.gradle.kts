@@ -70,6 +70,7 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
+<<<<<<< HEAD
     // Compose Navigation
     implementation(libs.androidx.navigation.compose)
 
@@ -80,4 +81,12 @@ dependencies {
     implementation(libs.androidx.compose.material)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
+=======
+    implementation(libs.androidx.compose.material.icons.core)
+
+    implementation(libs.androidx.compose.material.icons.extended)
+
+    implementation(libs.datetime)
+
+>>>>>>> feature/dashboard
 }

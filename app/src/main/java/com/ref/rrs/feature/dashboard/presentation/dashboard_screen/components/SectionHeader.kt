@@ -1,4 +1,4 @@
-package com.ref.rrs.ui.feature.dashboard.presentation.dashboard_screen.components
+package com.ref.rrs.feature.dashboard.presentation.dashboard_screen.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
