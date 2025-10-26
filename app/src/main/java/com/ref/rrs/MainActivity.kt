@@ -13,7 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.ref.rrs.profile.ProfileScreen
+import com.ref.rrs.feature.profile.ProfileScreen
 import com.ref.rrs.ui.theme.RRSTheme
 import dagger.hilt.android.AndroidEntryPoint
 

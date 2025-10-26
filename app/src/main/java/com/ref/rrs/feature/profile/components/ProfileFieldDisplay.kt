@@ -1,4 +1,4 @@
-package com.ref.rrs.profile.components
+package com.ref.rrs.feature.profile.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column

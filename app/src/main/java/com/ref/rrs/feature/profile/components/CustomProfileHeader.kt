@@ -1,4 +1,4 @@
-package com.ref.rrs.profile.components
+package com.ref.rrs.feature.profile.components
 
 
 import android.net.Uri
@@ -47,6 +47,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.rememberAsyncImagePainter
@@ -218,7 +219,7 @@ fun CustomProfileHeader(
                 text = if (isEditing) "Edit your profile information" else "Your profile information",
                 fontSize = 16.sp,
                 color = RrsGray700,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                textAlign = TextAlign.Center
             )
         }
     }

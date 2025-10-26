@@ -1,4 +1,4 @@
-package com.ref.rrs.profile.data
+package com.ref.rrs.feature.profile.data
 
 import java.util.Date
 

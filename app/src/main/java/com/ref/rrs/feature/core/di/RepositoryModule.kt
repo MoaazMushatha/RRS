@@ -1,7 +1,7 @@
 package com.ref.rrs.feature.core.di
 
-import com.ref.rrs.profile.ProfileRepository
-import com.ref.rrs.profile.ProfileRepositoryImpl
+import com.ref.rrs.feature.profile.ProfileRepository
+import com.ref.rrs.feature.profile.ProfileRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

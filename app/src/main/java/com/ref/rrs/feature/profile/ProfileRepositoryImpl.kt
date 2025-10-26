@@ -1,4 +1,4 @@
-package com.ref.rrs.profile
+package com.ref.rrs.feature.profile
 
 import android.net.Uri
 import android.util.Log
@@ -7,7 +7,7 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 import com.ref.rrs.feature.utils.Resource
-import com.ref.rrs.profile.data.User
+import com.ref.rrs.feature.profile.data.User
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
 import kotlinx.coroutines.tasks.await

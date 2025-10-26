@@ -1,4 +1,4 @@
-package com.ref.rrs.profile
+package com.ref.rrs.feature.profile
 
 import android.net.Uri
 import android.util.Log
@@ -7,7 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
 import com.ref.rrs.feature.utils.Resource
-import com.ref.rrs.profile.data.User
+import com.ref.rrs.feature.profile.data.User
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow

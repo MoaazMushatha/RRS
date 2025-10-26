@@ -1,8 +1,8 @@
-package com.ref.rrs.profile
+package com.ref.rrs.feature.profile
 
 import android.net.Uri
 import com.ref.rrs.feature.utils.Resource
-import com.ref.rrs.profile.data.User
+import com.ref.rrs.feature.profile.data.User
 
 
 interface ProfileRepository {
