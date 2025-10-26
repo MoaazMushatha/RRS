@@ -37,6 +37,7 @@ import java.util.Date
 @Composable
 fun SupplyCard(
     supply: Supply,
+    isCoordinator: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -86,34 +87,36 @@ fun SupplyCard(
 
             Spacer(Modifier.height(8.dp))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    dateFormatter.format(Date(supply.expectedArrivalTimestamp)),
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Row {
-                    IconButton(onClick = onEdit) {
-                        Icon(
-                            painterResource(R.drawable.ic_edit),
-                            contentDescription = "Edit",
-                            tint = RrsOrange
-                        )
-                    }
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            painterResource(R.drawable.ic_delete),
-                            contentDescription = "Delete",
-                            tint = RrsOrange
-                        )
+            if(isCoordinator) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        dateFormatter.format(Date(supply.expectedArrivalTimestamp)),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Row {
+                        IconButton(onClick = onEdit) {
+                            Icon(
+                                painterResource(R.drawable.ic_edit),
+                                contentDescription = "Edit",
+                                tint = RrsOrange
+                            )
+                        }
+                        IconButton(onClick = onDelete) {
+                            Icon(
+                                painterResource(R.drawable.ic_delete),
+                                contentDescription = "Delete",
+                                tint = RrsOrange
+                            )
+                        }
                     }
                 }
             }
 
-            supply.notes?.takeIf { it.isNotBlank() }?.let {
+            supply.notes.takeIf { it.isNotBlank() }?.let {
                 Spacer(Modifier.height(8.dp))
                 Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2)
             }

@@ -38,6 +38,7 @@ import java.util.Date
 fun TransportCard(
     transport: Transport,
     transportedSupply: Supply,
+    isCoordinator: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
@@ -125,20 +126,22 @@ fun TransportCard(
                     )
                 }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onEdit) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_edit),
-                            contentDescription = "Edit",
-                            tint = RrsOrange
-                        )
-                    }
-                    IconButton(onClick = onDelete) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_delete),
-                            contentDescription = "Delete",
-                            tint = RrsOrange
-                        )
+                if(isCoordinator) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onEdit) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_edit),
+                                contentDescription = "Edit",
+                                tint = RrsOrange
+                            )
+                        }
+                        IconButton(onClick = onDelete) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_delete),
+                                contentDescription = "Delete",
+                                tint = RrsOrange
+                            )
+                        }
                     }
                 }
             }

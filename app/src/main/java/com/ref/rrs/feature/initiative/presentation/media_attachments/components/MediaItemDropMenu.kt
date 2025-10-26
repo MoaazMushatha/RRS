@@ -14,7 +14,6 @@ fun MediaItemDropMenu(
     modifier: Modifier = Modifier,
     expanded: Boolean,
     onDismiss: () -> Unit,
-    onEdit: () -> Unit,
     onDelete: () -> Unit
 ) {
     DropdownMenu(
@@ -24,14 +23,6 @@ fun MediaItemDropMenu(
         containerColor = Color.White,
         shape = RoundedCornerShape(16.dp)
     ) {
-        DropdownMenuItem(
-            text = {
-                Text(
-                    text = "Edit"
-                )
-            },
-            onClick = { onEdit() }
-        )
         DropdownMenuItem(
             text = {
                 Text(

@@ -41,6 +41,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ref.rrs.R
 import com.ref.rrs.feature.initiative.domain.model.Entity
+import com.ref.rrs.feature.initiative.domain.model.Role
 import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
 import com.ref.rrs.feature.initiative.presentation.components.setStatusBarColor
 import com.ref.rrs.feature.initiative.presentation.entity_list.EntityListNavHostViewModel
@@ -106,12 +107,17 @@ private fun <T> EntityListScreen(
         Scaffold(
             modifier = modifier.fillMaxSize(),
             floatingActionButton = {
-                FloatingActionButton(onClick = onAdd, containerColor = RrsOrange) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_add),
-                        contentDescription = "Add",
-                        tint = Color.White
-                    )
+                if (
+                    (title == "Photographers" && state.currentUserRole == Role.Coordinator)
+                        || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserRole == Role.Executor)
+                ) {
+                    FloatingActionButton(onClick = onAdd, containerColor = RrsOrange) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = "Add",
+                            tint = Color.White
+                        )
+                    }
                 }
             },
             containerColor = Color(0xFFF6F2EC)
@@ -191,7 +197,14 @@ private fun <T> EntityListScreen(
                     ) {
                         items(filteredItems, key = { item -> getItemId(item) }) { item ->
                             EntityItem(
-                                onItemClick,
+                                onItemClick = {
+                                    if(
+                                        (title == "Photographers" && state.currentUserRole == Role.Coordinator)
+                                        || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserRole == Role.Executor)
+                                    ) {
+                                        onItemClick(it)
+                                    }
+                                },
                                 item,
                                 getItemImageUrl,
                                 getItemTitle,
@@ -393,17 +406,35 @@ fun VolunteersListScreen(
 @Preview(showSystemUi = true)
 @Composable
 private fun BeneficiariesListPreview() {
-    BeneficiariesListScreen(onOpen = {}, onAdd = {}, onBack = {}, initiativeScreenViewModel = hiltViewModel(), sharedViewModel = viewModel())
+    BeneficiariesListScreen(
+        onOpen = {},
+        onAdd = {},
+        onBack = {},
+        initiativeScreenViewModel = hiltViewModel(),
+        sharedViewModel = viewModel()
+    )
 }
 
 @Preview(showSystemUi = true)
 @Composable
 private fun VolunteersListPreview() {
-    VolunteersListScreen(onOpen = {}, onAdd = {}, onBack = {}, initiativeScreenViewModel = hiltViewModel(), sharedViewModel = viewModel())
+    VolunteersListScreen(
+        onOpen = {},
+        onAdd = {},
+        onBack = {},
+        initiativeScreenViewModel = hiltViewModel(),
+        sharedViewModel = viewModel()
+    )
 }
 
 @Preview(showSystemUi = true)
 @Composable
 private fun PhotographersListPreview() {
-    PhotographersListScreen(onOpen = {}, onAdd = {}, onBack = {}, initiativeScreenViewModel = hiltViewModel(), sharedViewModel = viewModel())
+    PhotographersListScreen(
+        onOpen = {},
+        onAdd = {},
+        onBack = {},
+        initiativeScreenViewModel = hiltViewModel(),
+        sharedViewModel = viewModel()
+    )
 }

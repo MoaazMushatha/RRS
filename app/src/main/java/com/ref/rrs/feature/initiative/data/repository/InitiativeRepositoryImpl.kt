@@ -5,12 +5,17 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
 import com.ref.rrs.feature.initiative.domain.model.Entity
 import com.ref.rrs.feature.initiative.domain.model.Initiative
+import com.ref.rrs.feature.initiative.domain.model.Media
 import com.ref.rrs.feature.initiative.domain.model.Supply
 import com.ref.rrs.feature.initiative.domain.model.Transport
 import com.ref.rrs.feature.initiative.domain.model.TransportStatus
+import com.ref.rrs.feature.initiative.domain.repository.AttachmentFileUrl
+import com.ref.rrs.feature.initiative.domain.repository.AttachmentId
 import com.ref.rrs.feature.initiative.domain.repository.BeneficiaryId
 import com.ref.rrs.feature.initiative.domain.repository.BeneficiaryImageUrl
 import com.ref.rrs.feature.initiative.domain.repository.InitiativeRepository
+import com.ref.rrs.feature.initiative.domain.repository.MediaEvidenceFileUrl
+import com.ref.rrs.feature.initiative.domain.repository.MediaEvidenceId
 import com.ref.rrs.feature.initiative.domain.repository.PhotographerId
 import com.ref.rrs.feature.initiative.domain.repository.PhotographerImageUrl
 import com.ref.rrs.feature.initiative.domain.repository.SupplyId
@@ -398,6 +403,113 @@ class InitiativeRepositoryImpl(
             .document(initiativeId)
             .collection("volunteers")
             .document(volunteerId)
+            .delete()
+            .await()
+    }
+
+    override suspend fun getAllAttachmentsOfInitiative(initiativeId: String): List<Media> {
+        val documents = firestore.collection("initiatives")
+            .document(initiativeId)
+            .collection("attachments")
+            .get()
+            .await()
+
+        return documents.map { document ->
+            Media(
+                id = document.id,
+                type = document.getString("type")!!,
+                createdAt = document.getLong("createdAt")!!,
+                fileUrl = document.getString("fileUrl")!!
+            )
+        }
+    }
+
+    override suspend fun uploadAttachmentFile(uri: Uri, mimeType: String): AttachmentFileUrl {
+        val ref = storage.reference
+            .child("attachments")
+            .child("${System.currentTimeMillis()}.$mimeType")
+
+        ref.putFile(uri).await()
+
+        return ref.downloadUrl.await().toString()
+    }
+
+    override suspend fun addAttachmentToInitiative(
+        initiativeId: String,
+        attachment: Media
+    ): AttachmentId {
+        val document = firestore.collection("initiatives")
+            .document(initiativeId)
+            .collection("attachments")
+            .add(attachment)
+            .await()
+
+        return document.id
+    }
+
+    override suspend fun deleteAttachmentFromInitiative(
+        initiativeId: String,
+        attachmentId: String
+    ) {
+        firestore.collection("initiatives")
+            .document(initiativeId)
+            .collection("attachments")
+            .document(attachmentId)
+            .delete()
+            .await()
+    }
+
+    override suspend fun getAllMediaEvidencesOfInitiative(initiativeId: String): List<Media> {
+        val documents = firestore.collection("initiatives")
+            .document(initiativeId)
+            .collection("media_evidences")
+            .get()
+            .await()
+
+        return documents.map { document ->
+            Media(
+                id = document.id,
+                type = document.getString("type")!!,
+                createdAt = document.getLong("createdAt")!!,
+                fileUrl = document.getString("imageUrl")!!
+            )
+        }
+    }
+
+    override suspend fun uploadMediaEvidenceFile(
+        uri: Uri,
+        mimeType: String
+    ): MediaEvidenceFileUrl {
+        val ref = storage.reference
+            .child("media_evidences")
+            .child("${System.currentTimeMillis()}.$mimeType")
+
+        ref.putFile(uri).await()
+
+        return ref.downloadUrl.await().toString()
+    }
+
+    override suspend fun addMediaEvidenceToInitiative(
+        initiativeId: String,
+        mediaEvidence: Media
+    ): MediaEvidenceId {
+        val document = firestore.collection("initiatives")
+            .document(initiativeId)
+            .collection("media_evidences")
+            .add(mediaEvidence)
+            .await()
+
+        return document.id
+    }
+
+    override suspend fun deleteMediaEvidenceFromInitiative(
+        initiativeId: String,
+        mediaEvidenceId: String
+    ) {
+        firestore.collection("initiatives")
+            .document(initiativeId)
+            .collection("media_evidences")
+            .document(mediaEvidenceId)
             .delete()
             .await()
     }

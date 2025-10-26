@@ -12,6 +12,7 @@ import com.ref.rrs.feature.initiative.presentation.entity_list.EntityListNavHost
 import com.ref.rrs.feature.initiative.presentation.entity_list.util.EntityType
 import com.ref.rrs.feature.initiative.presentation.initiative_screen.InitiativeScreen
 import com.ref.rrs.feature.initiative.presentation.initiative_screen.InitiativeScreenViewModel
+import com.ref.rrs.feature.initiative.presentation.media_attachments.MediaAttachmentsScreen
 import com.ref.rrs.feature.initiative.presentation.supplies_inventory.SuppliesInventoryScreen
 import com.ref.rrs.feature.initiative.presentation.supplies_inventory.util.ScreenMode
 import kotlinx.serialization.Serializable
@@ -44,7 +45,14 @@ fun InitiativeNavHost(
                             )
                         }
 
-                        NavigationDestination.Coordinating.Attachments -> TODO()
+                        NavigationDestination.Coordinating.Attachments -> {
+                            navController.navigate(
+                                Route.MediaAttachmentsScreen(
+                                    screenMode = com.ref.rrs.feature.initiative.presentation.media_attachments.ScreenMode.ATTACHMENTS.name
+                                )
+                            )
+                        }
+
                         NavigationDestination.Coordinating.Transports -> {
                             navController.navigate(
                                 Route.SuppliesInventoryScreen(
@@ -60,6 +68,7 @@ fun InitiativeNavHost(
                                 )
                             )
                         }
+
                         NavigationDestination.Execution.ReceivingSupply -> {
                             navController.navigate(
                                 Route.SuppliesInventoryScreen(
@@ -67,6 +76,7 @@ fun InitiativeNavHost(
                                 )
                             )
                         }
+
                         NavigationDestination.Execution.Beneficiaries -> {
                             navController.navigate(
                                 Route.EntityListScreen(
@@ -74,6 +84,7 @@ fun InitiativeNavHost(
                                 )
                             )
                         }
+
                         NavigationDestination.Execution.VolunteersMissions -> {
                             navController.navigate(
                                 Route.EntityListScreen(
@@ -81,7 +92,14 @@ fun InitiativeNavHost(
                                 )
                             )
                         }
-                        NavigationDestination.Execution.MediaEvidences -> TODO()
+
+                        NavigationDestination.Execution.MediaEvidences -> {
+                            navController.navigate(
+                                Route.MediaAttachmentsScreen(
+                                    screenMode = com.ref.rrs.feature.initiative.presentation.media_attachments.ScreenMode.MEDIA_EVIDENCES.name
+                                )
+                            )
+                        }
                     }
                 }
             )
@@ -104,6 +122,16 @@ fun InitiativeNavHost(
             SuppliesInventoryScreen(
                 sharedViewModel = sharedViewModel,
                 screenMode = screenMode
+            )
+        }
+        composable<Route.MediaAttachmentsScreen> {
+            val route = it.toRoute<Route.MediaAttachmentsScreen>()
+            val screenMode = route.screenMode
+
+            MediaAttachmentsScreen(
+                mode = com.ref.rrs.feature.initiative.presentation.media_attachments.ScreenMode.valueOf(screenMode),
+                onBack = { navController.navigateUp() },
+                sharedViewModel = sharedViewModel
             )
         }
     }
@@ -142,5 +170,7 @@ private sealed interface Route {
     ) : Route
 
     @Serializable
-    data object MediaAttachmentsScreen : Route
+    data class MediaAttachmentsScreen(
+        val screenMode: String
+    ) : Route
 }

@@ -55,7 +55,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun InitiativeScreen(
     modifier: Modifier = Modifier,
-    viewModel: InitiativeScreenViewModel = hiltViewModel(),
+    viewModel: InitiativeScreenViewModel,
     onBack: () -> Unit,
     onOpenDestination: (NavigationDestination) -> Unit
 ) {
@@ -179,19 +179,18 @@ fun InitiativeScreen(
 
                         1 -> InitiativeCoordinatingScreen(
                             onOpenSupplies = { onOpenDestination(NavigationDestination.Coordinating.Supplies) },
-                            onOpenAttachments = {},
+                            onOpenAttachments = { onOpenDestination(NavigationDestination.Coordinating.Attachments) },
                             onOpenTransports = { onOpenDestination(NavigationDestination.Coordinating.Transports) },
-                            onOpenPhotographers = { onOpenDestination(NavigationDestination.Coordinating.Photographers) }
+                            onOpenPhotographers = { onOpenDestination(NavigationDestination.Coordinating.Photographers) },
+                            sharedViewModel = viewModel
                         )
 
                         2 -> InitiativeExecutionScreen(
-                            percentComplete = 37,
-                            beneficiariesCount = 2400,
-                            volunteersCount = 7,
                             onOpenReceivingList = { onOpenDestination(NavigationDestination.Execution.ReceivingSupply) },
                             onOpenVolunteersList = { onOpenDestination(NavigationDestination.Execution.VolunteersMissions) },
-                            onOpenMediaGallery = {},
+                            onOpenMediaGallery = { onOpenDestination(NavigationDestination.Execution.MediaEvidences) },
                             onOpenBeneficiariesList = { onOpenDestination(NavigationDestination.Execution.Beneficiaries) },
+                            sharedViewModel = viewModel
                         )
 
                         else -> Box(modifier = Modifier.fillMaxSize())
@@ -286,7 +285,8 @@ private fun InitiativeScreenPreview() {
     RRSTheme {
         InitiativeScreen(
             onBack = {},
-            onOpenDestination = {}
+            onOpenDestination = {},
+            viewModel = hiltViewModel()
         )
     }
 }

@@ -33,6 +33,7 @@ import java.util.Date
 @Composable
 fun DeliveryCard(
     delivery: Supply,
+    isExecutor: Boolean,
     onMarkReceived: (id: String, checked: Boolean) -> Unit
 ) {
     Card(
@@ -67,13 +68,15 @@ fun DeliveryCard(
                     )
                 }
 
-                Checkbox(
-                    checked = delivery.delivered,
-                    onCheckedChange = { checked -> onMarkReceived(delivery.id, checked) },
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = RrsOrange
+                if (isExecutor) {
+                    Checkbox(
+                        checked = delivery.delivered,
+                        onCheckedChange = { checked -> onMarkReceived(delivery.id, checked) },
+                        colors = CheckboxDefaults.colors(
+                            checkedColor = RrsOrange
+                        )
                     )
-                )
+                }
             }
 
             Spacer(Modifier.height(8.dp))

@@ -14,19 +14,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ref.rrs.R
+import com.ref.rrs.feature.initiative.presentation.initiative_screen.InitiativeScreenViewModel
 import com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_execution_screen.components.DataCard
-import com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_execution_screen.components.DonutProgress
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
@@ -47,15 +47,23 @@ import com.ref.rrs.ui.theme.RrsOrange
 @Composable
 fun InitiativeExecutionScreen(
     modifier: Modifier = Modifier,
-    percentComplete: Int,
-    beneficiariesCount: Int,
-    volunteersCount: Int,
     onOpenReceivingList: () -> Unit,
     onOpenBeneficiariesList: () -> Unit,
     onOpenVolunteersList: () -> Unit,
     onOpenMediaGallery: () -> Unit,
+    sharedViewModel: InitiativeScreenViewModel,
+    viewModel: InitiativeExecutionScreenViewModel = hiltViewModel()
 ) {
-    var suppliesReceived by remember { mutableStateOf(false) }
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.apply {
+            onAction(InitiativeExecutionScreenAction.OnSuppliesCountRequested(sharedViewModel.state.value.initiative!!.id))
+            onAction(InitiativeExecutionScreenAction.OnBeneficiariesCountRequested(sharedViewModel.state.value.initiative!!.id))
+            onAction(InitiativeExecutionScreenAction.OnVolunteersCountRequested(sharedViewModel.state.value.initiative!!.id))
+            onAction(InitiativeExecutionScreenAction.OnMediaEvidencesCountRequested(sharedViewModel.state.value.initiative!!.id))
+        }
+    }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -91,24 +99,13 @@ fun InitiativeExecutionScreen(
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
-
-                        Column(horizontalAlignment = Alignment.End) {
-                            DonutProgress(
-                                percent = percentComplete,
-                                size = 86.dp,
-                                stroke = 12f,
-                                color = RrsOrange,
-                                trackColor = RrsOrange.copy(0.2f)
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                        }
                     }
                 }
                 item {
                     DataCard(
                         title = "Receiving supplies",
-                        subtitle = "Expected 3 pallets",
-                        countText = if (suppliesReceived) "Received" else "Pending",
+                        subtitle = "Decided if they're received or not",
+                        countText = "${state.suppliesCount}\nitems",
                         iconRes = R.drawable.ic_attachment,
                         accent = RrsOrange,
                         onClick = { onOpenReceivingList() }
@@ -120,7 +117,7 @@ fun InitiativeExecutionScreen(
                     DataCard(
                         title = "Beneficiaries",
                         subtitle = "Verified recipients & addresses",
-                        countText = "$beneficiariesCount",
+                        countText = "${state.beneficiariesCount}",
                         iconRes = R.drawable.ic_people,
                         accent = RrsOrange.copy(alpha = 0.9f),
                         onClick = { onOpenBeneficiariesList() }
@@ -132,31 +129,19 @@ fun InitiativeExecutionScreen(
                     DataCard(
                         title = "Volunteers & Missions",
                         subtitle = "Teams assigned to routes",
-                        countText = "$volunteersCount",
+                        countText = "${state.volunteersCount}",
                         iconRes = R.drawable.ic_people,
                         accent = RrsOrange.copy(alpha = 0.85f),
                         onClick = { onOpenVolunteersList() }
                     )
                 }
 
-                /*item {
-                    // Photographers
-                    DataCard(
-                        title = "Photographers",
-                        subtitle = "Follow-ups & media delivery",
-                        countText = "3",
-                        iconRes = R.drawable.ic_camera,
-                        accent = RrsOrange.copy(alpha = 0.8f),
-                        onClick = { onOpenPhotographersList() }
-                    )
-                }*/
-
                 item {
                     // Media gallery
                     DataCard(
                         title = "Media & Evidence",
                         subtitle = "Photos & documents",
-                        countText = "18\nitems",
+                        countText = "${state.mediaEvidencesCount}\nitems",
                         iconRes = R.drawable.ic_attachment,
                         accent = RrsOrange.copy(alpha = 0.75f),
                         onClick = { onOpenMediaGallery() }
@@ -172,12 +157,10 @@ fun InitiativeExecutionScreen(
 @Composable
 private fun InitiativeExecutionPreview() {
     InitiativeExecutionScreen(
-        percentComplete = 46,
-        beneficiariesCount = 1200,
-        volunteersCount = 24,
         onOpenReceivingList = {},
         onOpenBeneficiariesList = {},
         onOpenVolunteersList = {},
-        onOpenMediaGallery = {}
+        onOpenMediaGallery = {},
+        sharedViewModel = hiltViewModel()
     )
 }

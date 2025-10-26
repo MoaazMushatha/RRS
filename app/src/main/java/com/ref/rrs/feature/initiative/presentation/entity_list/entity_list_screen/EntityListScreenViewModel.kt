@@ -1,9 +1,12 @@
 package com.ref.rrs.feature.initiative.presentation.entity_list.entity_list_screen
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ref.rrs.feature.initiative.domain.model.Entity
 import com.ref.rrs.feature.initiative.domain.repository.InitiativeRepository
+import com.ref.rrs.feature.initiative.domain.repository.SharedPrefsRepository
+import com.ref.rrs.feature.initiative.domain.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,11 +16,32 @@ import javax.inject.Inject
 
 @HiltViewModel
 class EntityListScreenViewModel @Inject constructor(
-    private val repository: InitiativeRepository
+    private val initiativeRepository: InitiativeRepository,
+    userRepository: UserRepository,
+    sharedPrefsRepository: SharedPrefsRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(EntityListScreenState<Entity>())
     val state = _state.asStateFlow()
+
+    init {
+        _state.update { it.copy(
+            loading = true
+        ) }
+        sharedPrefsRepository
+            .getCurrentUserId()
+            .also { id ->
+                if(id.isNotBlank()) {
+                    viewModelScope.launch {
+                        val role = userRepository.getUser(id).role
+                        _state.update { it.copy(
+                            currentUserRole = role,
+                            loading = false
+                        ) }
+                    }
+                }
+            }
+    }
 
     fun onAction(action: EntityListScreenAction) {
         when (action) {
@@ -34,7 +58,7 @@ class EntityListScreenViewModel @Inject constructor(
                     _state.update { it.copy(
                         loading = true
                     ) }
-                    val photographers = repository.getAllPhotographersOfInitiative(initiativeId = action.initiativeId)
+                    val photographers = initiativeRepository.getAllPhotographersOfInitiative(initiativeId = action.initiativeId)
                     _state.update {
                         it.copy(
                             items = photographers,
@@ -49,7 +73,7 @@ class EntityListScreenViewModel @Inject constructor(
                     _state.update { it.copy(
                         loading = true
                     ) }
-                    val beneficiaries = repository.getAllBeneficiariesOfInitiative(initiativeId = action.initiativeId)
+                    val beneficiaries = initiativeRepository.getAllBeneficiariesOfInitiative(initiativeId = action.initiativeId)
                     _state.update {
                         it.copy(
                             items = beneficiaries,
@@ -64,7 +88,7 @@ class EntityListScreenViewModel @Inject constructor(
                     _state.update { it.copy(
                         loading = true
                     ) }
-                    val volunteers = repository.getAllVolunteersOfInitiative(initiativeId = action.initiativeId)
+                    val volunteers = initiativeRepository.getAllVolunteersOfInitiative(initiativeId = action.initiativeId)
                     _state.update {
                         it.copy(
                             items = volunteers,

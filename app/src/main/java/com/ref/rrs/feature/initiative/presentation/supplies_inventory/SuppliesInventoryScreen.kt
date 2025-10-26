@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ref.rrs.R
+import com.ref.rrs.feature.initiative.domain.model.Role
 import com.ref.rrs.feature.initiative.domain.model.TransportStatus
 import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
 import com.ref.rrs.feature.initiative.presentation.components.setStatusBarColor
@@ -190,52 +191,58 @@ fun SuppliesInventoryScreen(
             floatingActionButton = {
                 when (screenMode) {
                     ScreenMode.SUPPLIES -> {
-                        FloatingActionButton(
-                            onClick = {
-                                viewModel.apply {
-                                    onAction(
-                                        SuppliesInventoryScreenAction.OnEditingSupplyChange(
-                                            null
+                        if(state.currentUserRole == Role.Coordinator) {
+                            FloatingActionButton(
+                                onClick = {
+                                    viewModel.apply {
+                                        onAction(
+                                            SuppliesInventoryScreenAction.OnEditingSupplyChange(
+                                                null
+                                            )
                                         )
-                                    )
-                                    onAction(
-                                        SuppliesInventoryScreenAction.OnShowAddEditDialogChange(
-                                            true
+                                        onAction(
+                                            SuppliesInventoryScreenAction.OnShowAddEditDialogChange(
+                                                true
+                                            )
                                         )
-                                    )
-                                }
-                            },
-                            containerColor = RrsOrange,
-                            contentColor = Color.White
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_add),
-                                contentDescription = "Add Supply"
-                            )
+                                    }
+                                },
+                                containerColor = RrsOrange,
+                                contentColor = Color.White
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_add),
+                                    contentDescription = "Add Supply"
+                                )
+                            }
                         }
                     }
 
                     ScreenMode.TRANSPORTS -> {
-                        FloatingActionButton(
-                            onClick = {
-                                viewModel.apply {
-                                    onAction(
-                                        SuppliesInventoryScreenAction.OnShowAddEditDialogChange(
-                                            true
+                        if(state.currentUserRole == Role.Coordinator) {
+                            FloatingActionButton(
+                                onClick = {
+                                    viewModel.apply {
+                                        onAction(
+                                            SuppliesInventoryScreenAction.OnShowAddEditDialogChange(
+                                                true
+                                            )
                                         )
-                                    )
-                                    onAction(
-                                        SuppliesInventoryScreenAction.OnEditingTransportChange(null)
-                                    )
-                                }
-                            },
-                            containerColor = RrsOrange,
-                            contentColor = Color.White
-                        ) {
-                            Icon(
-                                painter = painterResource(R.drawable.ic_directions_bus),
-                                contentDescription = "Add Transport"
-                            )
+                                        onAction(
+                                            SuppliesInventoryScreenAction.OnEditingTransportChange(
+                                                null
+                                            )
+                                        )
+                                    }
+                                },
+                                containerColor = RrsOrange,
+                                contentColor = Color.White
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_directions_bus),
+                                    contentDescription = "Add Transport"
+                                )
+                            }
                         }
                     }
 
@@ -325,6 +332,7 @@ fun SuppliesInventoryScreen(
                                 items(filteredSupplies, key = { it.id }) { supply ->
                                     SupplyCard(
                                         supply = supply,
+                                        isCoordinator = state.currentUserRole == Role.Coordinator,
                                         onEdit = {
                                             viewModel.apply {
                                                 onAction(
@@ -362,6 +370,7 @@ fun SuppliesInventoryScreen(
                                     TransportCard(
                                         transport = transport,
                                         transportedSupply = state.supplies.find { it.id == transport.supplyId }!!,
+                                        isCoordinator = state.currentUserRole == Role.Coordinator,
                                         onEdit = {
                                             viewModel.apply {
                                                 onAction(
@@ -398,6 +407,7 @@ fun SuppliesInventoryScreen(
                                 items(filteredDeliveries, key = { it.id }) { delivery ->
                                     DeliveryCard(
                                         delivery = delivery,
+                                        isExecutor = state.currentUserRole == Role.Executor,
                                         onMarkReceived = { id, delivered ->
                                             viewModel.onAction(SuppliesInventoryScreenAction.OnSupplyDeliveredChange(
                                                 initiativeId = sharedState.initiative?.id!!,

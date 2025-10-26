@@ -3,6 +3,7 @@ package com.ref.rrs.feature.initiative.domain.repository
 import android.net.Uri
 import com.ref.rrs.feature.initiative.domain.model.Entity
 import com.ref.rrs.feature.initiative.domain.model.Initiative
+import com.ref.rrs.feature.initiative.domain.model.Media
 import com.ref.rrs.feature.initiative.domain.model.Supply
 import com.ref.rrs.feature.initiative.domain.model.Transport
 
@@ -14,6 +15,10 @@ typealias PhotographerId = String
 typealias PhotographerImageUrl = String
 typealias VolunteerId = String
 typealias VolunteerImageUrl = String
+typealias AttachmentId = String
+typealias AttachmentFileUrl = String
+typealias MediaEvidenceId = String
+typealias MediaEvidenceFileUrl = String
 
 interface InitiativeRepository {
 
@@ -136,6 +141,46 @@ interface InitiativeRepository {
         initiativeId: String,
         supplyId: String,
         delivered: Boolean
+    )
+    //endregion
+    //endregion
+
+    //region MediaAttachments
+    //region Attachments (for Coordinator)
+    suspend fun getAllAttachmentsOfInitiative(initiativeId: String): List<Media>
+
+    suspend fun uploadAttachmentFile(
+        uri: Uri,
+        mimeType: String
+    ): AttachmentFileUrl
+
+    suspend fun addAttachmentToInitiative(
+        initiativeId: String,
+        attachment: Media
+    ): AttachmentId
+
+    suspend fun deleteAttachmentFromInitiative(
+        initiativeId: String,
+        attachmentId: String
+    )
+    //endregion
+
+    //region MediaEvidences (for Executor)
+    suspend fun getAllMediaEvidencesOfInitiative(initiativeId: String): List<Media>
+
+    suspend fun uploadMediaEvidenceFile(
+        uri: Uri,
+        mimeType: String
+    ): MediaEvidenceFileUrl
+
+    suspend fun addMediaEvidenceToInitiative(
+        initiativeId: String,
+        mediaEvidence: Media
+    ): MediaEvidenceId
+
+    suspend fun deleteMediaEvidenceFromInitiative(
+        initiativeId: String,
+        mediaEvidenceId: String
     )
     //endregion
     //endregion

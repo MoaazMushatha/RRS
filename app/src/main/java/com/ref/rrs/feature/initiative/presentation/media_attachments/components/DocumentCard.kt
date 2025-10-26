@@ -3,6 +3,7 @@ package com.ref.rrs.feature.initiative.presentation.media_attachments.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,36 +28,34 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ref.rrs.R
 import com.ref.rrs.feature.initiative.domain.model.Media
 import com.ref.rrs.feature.initiative.domain.model.MediaType
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import kotlin.math.abs
-
-private val dateTimeFmt: DateTimeFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy • HH:mm")
-    .withZone(ZoneId.systemDefault())
+import com.ref.rrs.ui.theme.RrsOrange
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 @Composable
 fun DocumentCard(
     item: Media,
+    deleteEnabled: Boolean,
     modifier: Modifier = Modifier,
     onOpen: (Media) -> Unit,
-    onEdit: (Media) -> Unit,
     onDelete: (Media) -> Unit
 ) {
+    val dateFormatter = SimpleDateFormat("dd M, yyyy", Locale.ROOT)
+
     var menuExpanded by remember { mutableStateOf(false) }
+    val documentExtension = extractFileExtensionFromUrl(item.fileUrl).uppercase()
+
     Box {
         Row(
             modifier = modifier
@@ -67,34 +66,33 @@ fun DocumentCard(
                 .padding(8.dp)
                 .pointerInput(Unit) {
                     detectTapGestures(
-                        onLongPress = { menuExpanded = true }
+                        onTap = { onOpen(item) },
+                        onLongPress = { if(deleteEnabled) menuExpanded = true }
                     )
                 },
             verticalAlignment = Alignment.CenterVertically
         ) {
             // document thumbnail
-            val ext = deriveExtension(item)
-            val bg = thumbnailBrush(item.title)
             Box(
                 modifier = Modifier
                     .size(72.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(bg)
+                    .background(RrsOrange.copy(0.2f))
                     .clickable { onOpen(item) },
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = ext,
+                        text = documentExtension,
                         style = MaterialTheme.typography.titleLarge,
-                        color = Color.White,
+                        color = RrsOrange,
                         fontWeight = FontWeight.Bold
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "DOC",
                         style = MaterialTheme.typography.bodySmall,
-                        color = Color.White
+                        color = RrsOrange
                     )
                 }
             }
@@ -105,47 +103,21 @@ fun DocumentCard(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(end = 4.dp)
+                    .padding(end = 4.dp),
+                verticalArrangement = Arrangement.Center
             ) {
                 Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    text = documentExtension,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = RrsOrange,
+                    fontWeight = FontWeight.Bold
                 )
-
-                item.description?.takeIf { it.isNotBlank() }?.let {
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = item.author,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "•",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = dateTimeFmt.format(item.createdAt),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = dateFormatter.format(item.createdAt),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             // Right: actions
@@ -163,10 +135,6 @@ fun DocumentCard(
             MediaItemDropMenu(
                 expanded = menuExpanded,
                 onDismiss = { menuExpanded = false },
-                onEdit = {
-                    menuExpanded = false
-                    onEdit(item)
-                },
                 onDelete = {
                     menuExpanded = false
                     onDelete(item)
@@ -176,40 +144,33 @@ fun DocumentCard(
     }
 }
 
-@Composable
-private fun thumbnailBrush(seed: String): Brush {
-    // simple pleasant gradient based on hash
-    val colors = listOf(
-        Color(0xFF8ECAF0),
-        Color(0xFFB39DDB),
-        Color(0xFF90CAF9),
-        Color(0xFFA5D6A7),
-        Color(0xFFFFCC80)
-    )
-    val idx = (abs(seed.hashCode()) % colors.size)
-    val c1 = colors[idx]
-    val c2 = colors[(idx + 1) % colors.size]
-    return Brush.verticalGradient(listOf(c1, c2))
-}
+private fun extractFileExtensionFromUrl(fileUrl: String): String {
+    val endIndex = fileUrl.indexOf('?') - 1
+    var startIndex = endIndex - 1
 
-private fun deriveExtension(item: Media): String {
-    return "PDF"
+    while(fileUrl[startIndex] != '.') {
+        startIndex--
+    }
+
+    return fileUrl.substring(
+        startIndex = startIndex + 1,
+        endIndex = endIndex + 1
+    )
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun DocumentCardPreview() {
     val sample = Media(
-        title = "Packing_List_SiteA.pdf",
-        description = "Packing list for Site A distribution, includes quantities and batch numbers.",
-        type = MediaType.DOCUMENT,
-        createdAt = Instant.now().minusSeconds(3600 * 24),
-        author = "Coordinator Jane"
+        id = "",
+        type = MediaType.DOCUMENT.toString(),
+        createdAt = System.currentTimeMillis(),
+        fileUrl = ""
     )
 
     MaterialTheme {
         Surface(modifier = Modifier.padding(12.dp)) {
-            DocumentCard(item = sample, onOpen = {}, onEdit = {}, onDelete = {})
+            DocumentCard(item = sample, deleteEnabled = true, onOpen = {}, onDelete = {})
         }
     }
 }

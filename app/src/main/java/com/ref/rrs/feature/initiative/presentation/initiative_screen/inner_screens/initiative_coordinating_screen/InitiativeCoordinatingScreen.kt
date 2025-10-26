@@ -20,6 +20,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -27,18 +29,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ref.rrs.R
+import com.ref.rrs.feature.initiative.presentation.initiative_screen.InitiativeScreenViewModel
 import com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.components.ActionCard
 import com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.components.DonutProgress
 import com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_coordinating_screen.components.StatPill
+import com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_execution_screen.InitiativeExecutionScreenAction
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 
 /**
- * Coordinating screen with action cards: Resources, Attachments, Transportation, Photographers.
- * Replace sample data and callbacks with your real ViewModel wiring.
+ * Coordinating screen with action cards: Supplies, Attachments, Transportation, Photographers.
  */
 @Composable
 fun InitiativeCoordinatingScreen(
@@ -47,13 +52,21 @@ fun InitiativeCoordinatingScreen(
     onOpenAttachments: () -> Unit,
     onOpenTransports: () -> Unit,
     onOpenPhotographers: () -> Unit,
+    sharedViewModel: InitiativeScreenViewModel,
+    viewModel: InitiativeCoordinatingScreenViewModel = hiltViewModel()
 ) {
-    val beneficiaries = 1200
-    val volunteers = 24
-    val suppliesReadyPercent = 72
-    val attachmentsCount = 18
-    val transports = 5
-    val photographers = 3
+    val state by viewModel.state.collectAsStateWithLifecycle()
+
+    LaunchedEffect(Unit) {
+        viewModel.apply {
+            onAction(InitiativeCoordinatingScreenAction.OnBeneficiariesCountRequested(sharedViewModel.state.value.initiative!!.id))
+            onAction(InitiativeCoordinatingScreenAction.OnVolunteersCountRequested(sharedViewModel.state.value.initiative!!.id))
+            onAction(InitiativeCoordinatingScreenAction.OnSuppliesCountRequested(sharedViewModel.state.value.initiative!!.id))
+            onAction(InitiativeCoordinatingScreenAction.OnAttachmentsCountRequested(sharedViewModel.state.value.initiative!!.id))
+            onAction(InitiativeCoordinatingScreenAction.OnTransportsCountRequested(sharedViewModel.state.value.initiative!!.id))
+            onAction(InitiativeCoordinatingScreenAction.OnPhotographersCountRequested(sharedViewModel.state.value.initiative!!.id))
+        }
+    }
 
     Column(
         modifier = modifier
@@ -98,78 +111,16 @@ fun InitiativeCoordinatingScreen(
                     ) {
                         StatPill(
                             label = "Beneficiaries",
-                            value = "$beneficiaries"
+                            value = "${state.beneficiariesCount}"
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         StatPill(
                             label = "Volunteers",
-                            value = "$volunteers"
+                            value = "${state.volunteersCount}"
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(14.dp))
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
-                        .shadow(6.dp, RoundedCornerShape(12.dp)),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 6.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(14.dp)
-                            .padding(horizontal = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                        ) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                            ) {
-                                Text(
-                                    text = "Supplies readiness",
-                                    color = RrsGray900,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
-                                Text(
-                                    text = "$suppliesReadyPercent% ready • 360 / 500 items",
-                                    color = RrsGray700,
-                                    style = MaterialTheme.typography.bodySmall
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            DonutProgress(
-                                percent = suppliesReadyPercent,
-                                size = 88.dp,
-                                stroke = 12f,
-                                color = RrsOrange,
-                                trackColor = Color(0xFFF3F3F5)
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Button(
-                            onClick = {
-
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = if (suppliesReadyPercent == 100) RrsOrange else Color.LightGray
-                            ),
-                        ) {
-                            Text(
-                                text = "Ready for Execution"
-                            )
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(14.dp))
+                Spacer(modifier = Modifier.height(16.dp))
                 Column(
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -184,7 +135,7 @@ fun InitiativeCoordinatingScreen(
                             title = "Supplies",
                             subtitle = "The supplies in the initiative",
                             iconRes = R.drawable.reach_logo,
-                            count = 27,
+                            count = state.suppliesCount,
                             accent = RrsOrange,
                             onClick = onOpenSupplies
                         )
@@ -193,7 +144,7 @@ fun InitiativeCoordinatingScreen(
                             title = "Attachments",
                             subtitle = "Media needed for the initiative",
                             iconRes = R.drawable.ic_attachment,
-                            count = attachmentsCount,
+                            count = state.attachmentsCount,
                             accent = RrsOrange.copy(alpha = 0.9f),
                             onClick = onOpenAttachments
                         )
@@ -210,7 +161,7 @@ fun InitiativeCoordinatingScreen(
                             title = "Transportation",
                             subtitle = "Vehicles & routes",
                             iconRes = R.drawable.ic_truck,
-                            count = transports,
+                            count = state.transportsCount,
                             accent = RrsOrange.copy(alpha = 0.85f),
                             onClick = onOpenTransports
                         )
@@ -219,7 +170,7 @@ fun InitiativeCoordinatingScreen(
                             title = "Photographers",
                             subtitle = "Media team & licenses",
                             iconRes = R.drawable.ic_camera,
-                            count = photographers,
+                            count = state.photographersCount,
                             accent = RrsOrange.copy(alpha = 0.8f),
                             onClick = onOpenPhotographers
                         )
@@ -239,7 +190,8 @@ private fun InitiativeCoordinatingPreview() {
             onOpenSupplies = {},
             onOpenTransports = {},
             onOpenAttachments = {},
-            onOpenPhotographers = {}
+            onOpenPhotographers = {},
+            sharedViewModel = hiltViewModel()
         )
     }
 }

@@ -3,6 +3,8 @@ package com.ref.rrs.feature.initiative.presentation.supplies_inventory
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ref.rrs.feature.initiative.domain.repository.InitiativeRepository
+import com.ref.rrs.feature.initiative.domain.repository.SharedPrefsRepository
+import com.ref.rrs.feature.initiative.domain.repository.UserRepository
 import com.ref.rrs.feature.initiative.presentation.supplies_inventory.SuppliesInventoryScreenViewModel.UiAction.*
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -15,7 +17,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class SuppliesInventoryScreenViewModel @Inject constructor(
-    private val repository: InitiativeRepository
+    private val initiativeRepository: InitiativeRepository,
+    userRepository: UserRepository,
+    sharedPrefsRepository: SharedPrefsRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SuppliesInventoryScreenState())
@@ -23,6 +27,24 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
 
     private val _uiAction = MutableSharedFlow<UiAction>()
     val uiAction = _uiAction.asSharedFlow()
+
+    init {
+        _state.update { it.copy(
+            loading = true
+        ) }
+        sharedPrefsRepository.getCurrentUserId()
+            .also { id ->
+                if(id.isNotBlank()) {
+                    viewModelScope.launch {
+                        val role = userRepository.getUser(id).role
+                        _state.update { it.copy(
+                            currentUserRole = role,
+                            loading = false
+                        ) }
+                    }
+                }
+            }
+    }
 
     fun onAction(action: SuppliesInventoryScreenAction) {
         when (action) {
@@ -58,7 +80,7 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
                         )
                     }
                     val supplies =
-                        repository.getAllSuppliesOfInitiative(initiativeId = action.initiativeId)
+                        initiativeRepository.getAllSuppliesOfInitiative(initiativeId = action.initiativeId)
                     _state.update {
                         it.copy(
                             loading = false,
@@ -79,7 +101,7 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
             is SuppliesInventoryScreenAction.OnSaveSupply -> {
                 viewModelScope.launch {
                     if (action.supply.id.isBlank()) {
-                        val id = repository.addSupplyToInitiative(
+                        val id = initiativeRepository.addSupplyToInitiative(
                             initiativeId = action.initiativeId,
                             supply = action.supply
                         )
@@ -91,7 +113,7 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
                             )
                         }
                     } else {
-                        repository.updateSupplyOfInitiative(
+                        initiativeRepository.updateSupplyOfInitiative(
                             initiativeId = action.initiativeId,
                             supply = action.supply
                         )
@@ -109,7 +131,7 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
 
             is SuppliesInventoryScreenAction.OnSupplyDeleted -> {
                 viewModelScope.launch {
-                    repository.deleteSupplyFromInitiative(
+                    initiativeRepository.deleteSupplyFromInitiative(
                         initiativeId = action.initiativeId,
                         supplyId = action.supplyId
                     )
@@ -134,7 +156,7 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
                         )
                     }
                     val transports =
-                        repository.getAllTransportsOfInitiative(initiativeId = action.initiativeId)
+                        initiativeRepository.getAllTransportsOfInitiative(initiativeId = action.initiativeId)
                     _state.update {
                         it.copy(
                             loading = false,
@@ -155,7 +177,7 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
             is SuppliesInventoryScreenAction.OnSaveTransport -> {
                 viewModelScope.launch {
                     if (action.transport.id.isBlank()) {
-                        val id = repository.addTransportToInitiative(
+                        val id = initiativeRepository.addTransportToInitiative(
                             initiativeId = action.initiativeId,
                             transport = action.transport
                         )
@@ -167,7 +189,7 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
                             )
                         }
                     } else {
-                        repository.updateTransportOfInitiative(
+                        initiativeRepository.updateTransportOfInitiative(
                             initiativeId = action.initiativeId,
                             transport = action.transport
                         )
@@ -185,7 +207,7 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
 
             is SuppliesInventoryScreenAction.OnTransportDeleted -> {
                 viewModelScope.launch {
-                    repository.deleteTransportFromInitiative(
+                    initiativeRepository.deleteTransportFromInitiative(
                         initiativeId = action.initiativeId,
                         transportId = action.transportId
                     )
@@ -212,7 +234,7 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
 
             is SuppliesInventoryScreenAction.OnSupplyDeliveredChange -> {
                 viewModelScope.launch {
-                    repository.changeSupplyDeliveredState(
+                    initiativeRepository.changeSupplyDeliveredState(
                         initiativeId = action.initiativeId,
                         supplyId = action.supplyId,
                         delivered = action.delivered
