@@ -56,7 +56,8 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.messaging)
-    implementation(libs.firebase.auth)
+    implementation(libs.play.services.maps)
+    implementation(libs.androidx.compose.material)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -70,23 +71,19 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
-<<<<<<< HEAD
     // Compose Navigation
     implementation(libs.androidx.navigation.compose)
 
     // kotlinx-serialization
     implementation(libs.kotlinx.serialization.json)
 
+    // coil
+    implementation(libs.coil.compose)
+    implementation(libs.coil.network.okhttp)
 
-    implementation(libs.androidx.compose.material)
-    implementation(libs.androidx.compose.material.icons.core)
-    implementation(libs.androidx.compose.material.icons.extended)
-=======
-    implementation(libs.androidx.compose.material.icons.core)
-
-    implementation(libs.androidx.compose.material.icons.extended)
-
-    implementation(libs.datetime)
-
->>>>>>> feature/dashboard
+    // exoplayer
+    implementation(libs.compose.video)
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.session)
+    implementation(libs.androidx.media3.ui)
 }
