@@ -56,13 +56,10 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.messaging)
-<<<<<<< HEAD
     implementation(libs.play.services.maps)
     implementation(libs.androidx.compose.material)
-=======
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.firebase.auth)
->>>>>>> feature/profile
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -76,7 +73,6 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.androidx.hilt.navigation.compose)
 
-<<<<<<< HEAD
     // Compose Navigation
     implementation(libs.androidx.navigation.compose)
 
@@ -92,11 +88,7 @@ dependencies {
     implementation(libs.androidx.media3.exoplayer)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.media3.ui)
-=======
+
+    // extended icons
     implementation(libs.androidx.compose.material.icons.extended)
-
-    implementation(libs.coil.compose)
-
-
->>>>>>> feature/profile
 }
