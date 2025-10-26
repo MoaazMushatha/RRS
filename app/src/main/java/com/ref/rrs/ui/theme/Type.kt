@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 // Set of Material typography styles to start with
+<<<<<<< HEAD
 val Typography = Typography(
     bodyLarge = TextStyle(
         fontFamily = FontFamily.Default,
@@ -31,4 +32,12 @@ val Typography = Typography(
         letterSpacing = 0.5.sp
     )
     */
+=======
+val RrsTypography = Typography(
+    displayLarge = Typography().displayLarge.copy(),
+    headlineMedium = Typography().headlineMedium.copy(),
+    bodyLarge = Typography().bodyLarge.copy(fontFamily = FontFamily.SansSerif),
+    bodyMedium = Typography().bodyMedium.copy(fontFamily = FontFamily.SansSerif),
+    labelLarge = Typography().labelLarge.copy()
+>>>>>>> 8950330681d35b6522d065f45ea3c6befb050c39
 )
