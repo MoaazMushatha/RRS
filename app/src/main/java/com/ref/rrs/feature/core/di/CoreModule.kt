@@ -31,6 +31,4 @@ object CoreModule {
     @Provides
     @Singleton
     fun provideFirebaseFCM() = Firebase.messaging
-
-
 }

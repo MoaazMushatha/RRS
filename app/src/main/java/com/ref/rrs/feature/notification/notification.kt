@@ -34,7 +34,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ref.rrs.R
-import com.ref.rrs.notification.NotificationItem
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900

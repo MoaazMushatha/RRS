@@ -32,7 +32,8 @@ data class ProfileUiState(
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val repository: ProfileRepository,
-    private val auth: FirebaseAuth
+    private val auth: FirebaseAuth,
+    private val sharedPrefsRepository: SharedPrefsRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
@@ -54,7 +55,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = repository.getUserProfile(uid)) {
                 is Resource.Success -> {
-                    Log.d("ProfileVM", " User data loaded: ${result.data!!.fullName}")
+                    Log.d("ProfileVM", " User data loaded: ${result.data.fullName}")
                     Log.d("ProfileVM", " Email: ${result.data.email}")
                     Log.d("ProfileVM", " Phone: ${result.data.phone}")
                     Log.d("ProfileVM", " PhoneAlt: ${result.data.phoneAlt}")
@@ -71,7 +72,7 @@ class ProfileViewModel @Inject constructor(
                 is Resource.Error -> {
                     Log.e("ProfileVM", " Error: ${result.exception}")
                     _uiState.update {
-                        it.copy(isLoading = false, errorMessage = result.exception)
+                        it.copy(isLoading = false, errorMessage = result.exception.toString())
                     }
                 }
                 else -> {}
@@ -135,7 +136,7 @@ class ProfileViewModel @Inject constructor(
                         _uiState.update {
                             it.copy(
                                 isLoading = false,
-                                errorMessage = uploadResult.exception
+                                errorMessage = uploadResult.exception.toString()
                             )
                         }
                         return@launch
@@ -152,7 +153,7 @@ class ProfileViewModel @Inject constructor(
                 }
 
                 is Resource.Error -> _uiState.update {
-                    it.copy(isLoading = false, errorMessage = result.exception)
+                    it.copy(isLoading = false, errorMessage = result.exception.toString())
                 }
 
                 else -> {}
@@ -162,6 +163,7 @@ class ProfileViewModel @Inject constructor(
 
     fun logout(onLogout: () -> Unit) {
         repository.logout()
+        sharedPrefsRepository.deleteCurrentUserId()
         onLogout()
     }
 

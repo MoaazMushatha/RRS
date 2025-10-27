@@ -43,8 +43,9 @@ class UserRepository @Inject constructor(
                 "phone" to user.phone,
                 "phoneAlt" to user.phoneAlt,
                 "email" to user.email,
-                "createdAt" to com.google.firebase.Timestamp.now(),
-                "updatedAt" to com.google.firebase.Timestamp.now(),
+                "createdAt" to Timestamp.now(),
+                "updatedAt" to Timestamp.now(),
+                "password" to user.password,
                 "isActive" to true,
                 "emailVerified" to false
             )
@@ -64,7 +65,7 @@ class UserRepository @Inject constructor(
 
             }
 
-            Resource.Error(e.message ?: "An unknown error occurred", e)
+            Resource.Error(e.message ?: "An unknown error occurred")
         }
     }
 

@@ -59,7 +59,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ref.rrs.R
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
@@ -73,8 +73,7 @@ import kotlinx.coroutines.launch
 fun LoginScreen(
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = hiltViewModel(),
-    onLoginSuccess: () -> Unit = {},
-    onForgotPassword: () -> Unit = {},
+    onLoginSuccess: () -> Unit
 ) {
     var identifier by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -135,7 +134,6 @@ fun LoginScreen(
                         .padding(top = 120.dp, bottom = 28.dp),
                     verticalArrangement = Arrangement.SpaceBetween
                 ) {
-
                     Box(
                         modifier = Modifier
                             .size(200.dp)
@@ -217,7 +215,7 @@ fun LoginScreen(
                             isError = errorMessage != null
                         )
 
-                        Spacer(modifier = Modifier.height(10.dp))
+                        /*Spacer(modifier = Modifier.height(10.dp))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -241,7 +239,7 @@ fun LoginScreen(
                                 color = RrsOrangeDark,
                                 modifier = Modifier.clickable { onForgotPassword() }
                             )
-                        }
+                        }*/
                     }
 
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -277,7 +275,7 @@ fun LoginScreen(
 }
 
 @Composable
-fun LoginScreen2(
+private fun LoginScreen2(
     modifier: Modifier = Modifier,
     onLogin: (identifier: String, password: String, remember: Boolean) -> Unit,
     onForgot: () -> Unit,

@@ -43,8 +43,7 @@ import com.ref.rrs.ui.theme.RrsOrangeDark
 fun ProfileScreen(
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
-    onLogout: () -> Unit = {},
-    bottomNavigation: @Composable () -> Unit = {},
+    onLogout: () -> Unit,
 ) {
 
     val state by viewModel.uiState.collectAsState()
@@ -84,7 +83,6 @@ fun ProfileScreen(
 
 
     Scaffold(
-        bottomBar = bottomNavigation,
         containerColor = Color(0xFFF6F2EC)
     ) { paddingValues ->
         Surface(modifier = modifier.fillMaxSize(), color = Color(0xFFF6F2EC)) {
