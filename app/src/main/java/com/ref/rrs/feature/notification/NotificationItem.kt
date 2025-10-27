@@ -1,4 +1,4 @@
-package com.ref.rrs.notification
+package com.ref.rrs.feature.notification
 
 data class NotificationItem(
     val id: Int,

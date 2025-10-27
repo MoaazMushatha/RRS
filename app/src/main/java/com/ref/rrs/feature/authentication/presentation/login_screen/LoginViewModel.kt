@@ -34,6 +34,7 @@ class LoginViewModel @Inject constructor(
             when (val result = authRepository.login(identifier, password, rememberMe)) {
                 is Resource.Success -> {
                     Log.d("TAG",result.data.toString())
+
                     _loginSuccess.value = true
                 }
                 is Resource.Error -> {

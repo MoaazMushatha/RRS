@@ -38,6 +38,7 @@ class DashboardViewModel @Inject constructor(
                 is Resource.Success -> _initiatives.value = result.data ?: emptyList()
                 is Resource.Error -> _errorMessage.value = result.message
                 Resource.Loading -> Unit
+                else -> Unit
             }
             _isLoading.value = false
         }
