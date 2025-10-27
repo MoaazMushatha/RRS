@@ -1,4 +1,4 @@
-package com.ref.rrs.notification
+package com.ref.rrs.feature.notification
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -31,9 +31,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+<<<<<<< HEAD
 import com.github.marlonlom.utilities.timeago.TimeAgo
 import com.ref.rrs.R
 import com.ref.rrs.feature.dashboard.domain.model.Notification
+=======
+import com.ref.rrs.notification.NotificationItem
+>>>>>>> 5f40ad29d6178b48ba6552af0b2b53d2562ac98f
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
