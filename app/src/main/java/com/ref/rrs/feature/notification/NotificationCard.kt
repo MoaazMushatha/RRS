@@ -3,6 +3,7 @@ package com.ref.rrs.notification
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -29,26 +31,36 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.marlonlom.utilities.timeago.TimeAgo
+import com.ref.rrs.R
+import com.ref.rrs.feature.dashboard.domain.model.Notification
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 
+
+
+
+
 @Composable
 fun NotificationCard(
-    notification: NotificationItem,
-    onClick: () -> Unit = {}
+    notification: Notification,
+    onClick: () -> Unit,
+    onToggleRead: () -> Unit
 ) {
+    val cardAlpha = if (notification.isActive) 1f else 0.5f
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onClick() },
+            .alpha(cardAlpha)
+            .combinedClickable(
+                onClick = onClick,
+                onLongClick = onToggleRead
+            ),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = Color.White
-        ),
-        elevation = CardDefaults.cardElevation(
-            defaultElevation = 4.dp
-        )
+        elevation = CardDefaults.cardElevation(4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Row(
             modifier = Modifier
@@ -56,34 +68,15 @@ fun NotificationCard(
                 .padding(16.dp),
             verticalAlignment = Alignment.Top
         ) {
-            // Notification Image
-            Box(
-                modifier = Modifier
-                    .size(50.dp)
-                    .clip(CircleShape)
-                    .background(RrsOrange.copy(alpha = 0.1f))
-            ) {
-                Image(
-                    painter = painterResource(notification.image),
-                    contentDescription = "Notification icon",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(50.dp)
-                        .clip(CircleShape)
-                        .padding(8.dp)
-                )
-            }
+            NotificationIcon(role = notification.role)
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // Notification Content
-            Column(
-                modifier = Modifier.weight(1f)
-            ) {
+            Column(modifier = Modifier.weight(1f)) {
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.Top
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
                         text = notification.title,
@@ -95,29 +88,32 @@ fun NotificationCard(
                         modifier = Modifier.weight(1f)
                     )
 
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    val timeAgoText = TimeAgo.using(notification.createdAt)
+
                     Text(
-                        text = notification.time,
+                        text = timeAgoText,
                         fontSize = 12.sp,
                         color = RrsGray700,
-                        modifier = Modifier.padding(top = 2.dp)
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip
                     )
                 }
 
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(6.dp))
 
                 Text(
-                    text = notification.description,
+                    text = notification.body,
                     fontSize = 14.sp,
                     color = RrsGray700,
-                    lineHeight = 18.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
-            // Unread indicator
             if (!notification.isRead) {
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(6.dp))
                 Box(
                     modifier = Modifier
                         .size(8.dp)
@@ -128,4 +124,33 @@ fun NotificationCard(
         }
     }
 }
+
+
+
+
+
+@Composable
+fun NotificationIcon(role: String) {
+    val iconRes = when (role) {
+        "Coordinator" -> R.drawable.reach_logo
+        "Executor" -> R.drawable.ic_launcher_background
+        else -> R.drawable.ic_launcher_foreground
+    }
+
+    Box(
+        modifier = Modifier
+            .size(50.dp)
+            .clip(CircleShape)
+            .background(RrsOrange.copy(alpha = 0.1f))
+    ) {
+        Image(
+            painter = painterResource(iconRes),
+            contentDescription = "Role Icon",
+            modifier = Modifier
+                .padding(10.dp)
+                .size(30.dp)
+        )
+    }
+}
+
 

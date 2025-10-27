@@ -1,6 +1,7 @@
 package com.ref.rrs.feature.core.di
 
 import com.google.firebase.Firebase
+import com.google.firebase.auth.auth
 import com.google.firebase.firestore.firestore
 import com.google.firebase.messaging.messaging
 import com.google.firebase.storage.storage
@@ -14,6 +15,11 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object CoreModule {
 
+
+
+    @Provides
+    @Singleton
+    fun provideFirebaseAuth() = Firebase.auth
     @Provides
     @Singleton
     fun provideFirebaseFirestore() = Firebase.firestore
