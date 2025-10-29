@@ -16,9 +16,9 @@ import kotlinx.coroutines.tasks.await
 
 @Singleton
 class ProfileRepositoryImpl @Inject constructor(
-    private val firestore: FirebaseFirestore,
-    private val storage: FirebaseStorage,
-    private val auth: FirebaseAuth
+    firestore: FirebaseFirestore,
+    storage: FirebaseStorage,
+    private val sharedPrefsRepository: SharedPrefsRepository
 ) : ProfileRepository {
 
     private val usersCollection = firestore.collection("users")
@@ -27,12 +27,19 @@ class ProfileRepositoryImpl @Inject constructor(
     override suspend fun getUserProfile(userId: String): Resource<User> {
         return try {
             val document = usersCollection.document(userId).get().await()
-            val user = document.toObject(User::class.java)
-            if (user != null) {
-                Log.d("ProfileRepo", "User fetched: ${user.fullName}, ${user.email}")
-                Resource.Success(user)
-            }
-            else Resource.Error("User data not found.")
+            val user = User(
+                fullName = document.getString("fullName")!!,
+                email = document.getString("email")!!,
+                phone = document.getString("phone")!!,
+                phoneAlt = document.getString("phoneAlt")!!,
+                role = document.getString("role")!!,
+                address = document.getString("address")!!,
+                password = document.getString("password")!!,
+                imageUrl = document.getString("imageUrl") ?: "",
+                isActive = document.getBoolean("isActive")!!
+            )
+            Log.d("ProfileRepo", "User fetched: ${user.fullName}, ${user.email}")
+            Resource.Success(user)
         } catch (e: Exception) {
             Log.e("ProfileRepo", "Error: ${e.message}")
             Resource.Error(e.localizedMessage ?: "Failed to fetch user profile.")
@@ -41,7 +48,6 @@ class ProfileRepositoryImpl @Inject constructor(
 
 
     override suspend fun updateUserProfile(user: User): Resource<Unit> {
-        val userId = auth.currentUser?.uid ?: return Resource.Error("User not logged in.")
         return try {
             val updates = mapOf(
                 "fullName" to user.fullName,
@@ -49,9 +55,10 @@ class ProfileRepositoryImpl @Inject constructor(
                 "phone" to user.phone,
                 "phoneAlt" to user.phoneAlt,
                 "address" to user.address,
-                "profileImageUrl" to user.profileImageUrl,
+                "imageUrl" to user.imageUrl,
                 "updatedAt" to FieldValue.serverTimestamp()
             )
+            val userId = sharedPrefsRepository.getCurrentUserId()
             usersCollection.document(userId).update(updates).await()
             Resource.Success(Unit)
         } catch (e: Exception) {
@@ -71,6 +78,6 @@ class ProfileRepositoryImpl @Inject constructor(
     }
 
     override fun logout() {
-        auth.signOut()
+        sharedPrefsRepository.deleteCurrentUserId()
     }
 }

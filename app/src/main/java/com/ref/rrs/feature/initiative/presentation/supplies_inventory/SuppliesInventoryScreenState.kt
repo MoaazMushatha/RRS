@@ -5,7 +5,7 @@ import com.ref.rrs.feature.initiative.domain.model.Supply
 import com.ref.rrs.feature.initiative.domain.model.Transport
 
 data class SuppliesInventoryScreenState(
-    val currentUserRole: Role? = null,
+    val currentUserId: String = "",
     val query: String = "",
     val selectedTypeFilter: String? = null,
     val showAddEditDialog: Boolean = false,

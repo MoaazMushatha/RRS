@@ -225,8 +225,8 @@ fun MediaAttachmentsScreen(
         },
         floatingActionButton = {
             if(
-                (mode == ScreenMode.ATTACHMENTS && state.currentUserRole == Role.Coordinator)
-                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserRole == Role.Executor)
+                (mode == ScreenMode.ATTACHMENTS && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserId == sharedState.initiative!!.executorId)
             ) {
                 FloatingActionButton(
                     onClick = {
@@ -367,8 +367,8 @@ fun MediaAttachmentsScreen(
                                         PhotoVideoCard(
                                             mediaItem = item,
                                             isVideo = MediaType.valueOf(item.type) == MediaType.VIDEO,
-                                            deleteEnabled = (mode == ScreenMode.ATTACHMENTS && state.currentUserRole == Role.Coordinator)
-                                                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserRole == Role.Executor),
+                                            deleteEnabled = (mode == ScreenMode.ATTACHMENTS && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                                                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserId == sharedState.initiative!!.executorId),
                                             onClick = { item ->
                                                 viewModel.onAction(
                                                     MediaAttachmentsScreenAction.OnViewerItemIndex(
@@ -428,8 +428,8 @@ fun MediaAttachmentsScreen(
                                     ) { item ->
                                         DocumentCard(
                                             item = item,
-                                            deleteEnabled = (mode == ScreenMode.ATTACHMENTS && state.currentUserRole == Role.Coordinator)
-                                                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserRole == Role.Executor),
+                                            deleteEnabled = (mode == ScreenMode.ATTACHMENTS && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                                                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserId == sharedState.initiative!!.executorId),
                                             onOpen = { openDocument(url = it.fileUrl, context = context) },
                                             onDelete = {
                                                 when (mode) {

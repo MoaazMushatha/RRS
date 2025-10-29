@@ -19,7 +19,6 @@ import javax.inject.Inject
 @HiltViewModel
 class MediaAttachmentsScreenViewModel @Inject constructor(
     private val initiativeRepository: InitiativeRepository,
-    userRepository: UserRepository,
     sharedPrefsRepository: SharedPrefsRepository
 ) : ViewModel() {
 
@@ -40,13 +39,10 @@ class MediaAttachmentsScreenViewModel @Inject constructor(
             }
             sharedPrefsRepository.getCurrentUserId()
                 .also { id ->
-                    if(id.isNotBlank()) {
-                        val role = userRepository.getUser(id).role
-                        _state.update { it.copy(
-                            currentUserRole = role,
-                            loading = false
-                        ) }
-                    }
+                    _state.update { it.copy(
+                        currentUserId = id,
+                        loading = false
+                    ) }
                 }
 
             job = null

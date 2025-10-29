@@ -19,7 +19,6 @@ import com.ref.rrs.feature.profile.SharedPrefsRepositoryImpl
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import dagger.Binds
 import dagger.Provides
 import javax.inject.Singleton
 
@@ -54,9 +53,9 @@ object RepositoryModule {
     fun provideProfileRepository(
         firestore: FirebaseFirestore,
         storage: FirebaseStorage,
-        auth: FirebaseAuth
+        sharedPrefs: SharedPrefsRepository
     ): ProfileRepository {
-        return ProfileRepositoryImpl(firestore, storage, auth)
+        return ProfileRepositoryImpl(firestore, storage, sharedPrefs)
     }
 
     @Provides
@@ -68,9 +67,9 @@ object RepositoryModule {
     @Provides
     @Singleton
     fun provideAuthRepository(
-        auth: FirebaseAuth,
+        firestore: FirebaseFirestore,
         app: Application
     ): AuthRepository {
-        return AuthRepositoryImpl(auth, app)
+        return AuthRepositoryImpl(firestore, app)
     }
 }

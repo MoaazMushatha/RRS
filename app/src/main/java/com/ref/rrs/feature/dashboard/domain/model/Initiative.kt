@@ -17,15 +17,15 @@ enum class InitiativeCategory {
 
 
 data class Initiative(
-    val id: String = "",
-    val title: String = "",
-    val description: String = "",
-    val category: InitiativeCategory = InitiativeCategory.FOOD,
-    val startDate: Date? = null,
-    val endDate: Date? = null,
-    val coordinatorId: String = "",
-    val executorId: String = "",
-    val createdBy: String = "",
+    val id: String,
+    val title: String,
+    val description: String,
+    val category: InitiativeCategory,
+    val startDate: Date,
+    val endDate: Date,
+    val coordinatorId: String,
+    val executorId: String,
+    val createdBy: String,
     val createdAt: Date = Date(),
-    val status: InitiativeStatus = InitiativeStatus.ToBeMade
+    val status: InitiativeStatus
 )

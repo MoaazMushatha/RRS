@@ -18,7 +18,6 @@ import javax.inject.Inject
 @HiltViewModel
 class SuppliesInventoryScreenViewModel @Inject constructor(
     private val initiativeRepository: InitiativeRepository,
-    userRepository: UserRepository,
     sharedPrefsRepository: SharedPrefsRepository
 ) : ViewModel() {
 
@@ -34,14 +33,11 @@ class SuppliesInventoryScreenViewModel @Inject constructor(
         ) }
         sharedPrefsRepository.getCurrentUserId()
             .also { id ->
-                if(id.isNotBlank()) {
-                    viewModelScope.launch {
-                        val role = userRepository.getUser(id).role
-                        _state.update { it.copy(
-                            currentUserRole = role,
-                            loading = false
-                        ) }
-                    }
+                viewModelScope.launch {
+                    _state.update { it.copy(
+                        currentUserId = id,
+                        loading = false
+                    ) }
                 }
             }
     }

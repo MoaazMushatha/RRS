@@ -103,7 +103,7 @@ class InitiativeRepositoryImpl @Inject constructor(
 
             Resource.Success(Unit)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "فشل في تحديث المبادرة")
+            Resource.Error(e.message ?: "Failed updating initiative")
         }
     }
 
@@ -116,7 +116,7 @@ class InitiativeRepositoryImpl @Inject constructor(
 
             Resource.Success(Unit)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "فشل في حذف المبادرة")
+            Resource.Error(e.message ?: "Failed deleting initiative")
         }
     }
 
@@ -132,7 +132,7 @@ class InitiativeRepositoryImpl @Inject constructor(
             }
             Resource.Success(initiatives)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "فشل في جلب المبادرات")
+            Resource.Error(e.message ?: "Failed gathering initiatives")
         }
     }
 
@@ -142,11 +142,12 @@ class InitiativeRepositoryImpl @Inject constructor(
             title = getString("title") ?: "",
             description = getString("description") ?: "",
             category = InitiativeCategory.valueOf(getString("category") ?: "FOOD"),
-            startDate = getTimestamp("startDate")?.toDate(),
-            endDate = getTimestamp("endDate")?.toDate(),
+            startDate = getTimestamp("startDate")?.toDate() ?: Date(),
+            endDate = getTimestamp("endDate")?.toDate() ?: Date(),
             coordinatorId = getString("coordinatorId") ?: "",
             executorId = getString("executorId") ?: "",
             createdAt = getTimestamp("createdAt")?.toDate() ?: Date(),
+            createdBy = getString("createdBy") ?: "",
             status = InitiativeStatus.valueOf(getString("status") ?: "TO_BE_MADE")
         )
     }

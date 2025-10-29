@@ -1,5 +1,6 @@
 package com.ref.rrs.feature.main
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,7 +17,9 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -26,10 +29,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.ref.rrs.feature.dashboard.presentation.DashboardNavHost
+import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
+import com.ref.rrs.feature.initiative.presentation.components.setStatusBarColor
 import com.ref.rrs.feature.notification.NotificationsScreen
 import com.ref.rrs.feature.profile.ProfileScreen
-import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.serialization.Serializable
 
 private data class NavigationItem(
@@ -42,9 +47,13 @@ private data class NavigationItem(
 @Composable
 fun MainScreen(
     modifier: Modifier = Modifier,
+    onOpenInitiative: (id: String) -> Unit,
     onLogout: () -> Unit,
     viewModel: MainScreenViewModel = hiltViewModel()
 ) {
+    setStatusBarColor(Color(0xFFF6F2EC))
+    setNavigationBarColor(Color(0xFFEFEADF))
+
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     val navController = rememberNavController()
@@ -68,6 +77,33 @@ fun MainScreen(
             onClick = { viewModel.onAction(MainScreenAction.OnPageIndexChange(2)) }
         )
     )
+
+    LaunchedEffect(Unit) {
+        snapshotFlow { state.pageIndex }
+            .distinctUntilChanged()
+            .collect { index ->
+                when(index) {
+                    0 -> {
+                        navController.apply {
+                            popBackStack()
+                            navigate(Route.DashboardScreen)
+                        }
+                    }
+                    1 -> {
+                        navController.apply {
+                            popBackStack()
+                            navigate(Route.NotificationsScreen)
+                        }
+                    }
+                    2 -> {
+                        navController.apply {
+                            popBackStack()
+                            navigate(Route.ProfileScreen)
+                        }
+                    }
+                }
+            }
+    }
 
     Scaffold(
         modifier = modifier
@@ -97,8 +133,9 @@ fun MainScreen(
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = RrsOrangeDark,
                             selectedTextColor = RrsOrangeDark,
-                            unselectedIconColor = RrsOrange.copy(alpha = 0.2f),
-                            unselectedTextColor = RrsOrange.copy(alpha = 0.2f)
+                            unselectedIconColor = RrsOrangeDark,
+                            unselectedTextColor = RrsOrangeDark,
+                            indicatorColor = RrsOrangeDark.copy(0.2f)
                         )
                     )
                 }
@@ -110,27 +147,23 @@ fun MainScreen(
             startDestination = Route.DashboardScreen,
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color(0xFFF6F2EC))
                 .padding(innerPadding)
         ) {
             composable<Route.DashboardScreen> {
-                viewModel.onAction(MainScreenAction.OnPageIndexChange(0))
-
                 DashboardNavHost(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxSize(),
+                    onOpenInitiative = onOpenInitiative
                 )
             }
             composable<Route.NotificationsScreen> {
-                viewModel.onAction(MainScreenAction.OnPageIndexChange(1))
-
                 NotificationsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                 )
             }
             composable<Route.ProfileScreen> {
-                viewModel.onAction(MainScreenAction.OnPageIndexChange(2))
-
                 ProfileScreen(
                     modifier = Modifier
                         .fillMaxSize(),

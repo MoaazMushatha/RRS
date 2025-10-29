@@ -3,13 +3,13 @@ package com.ref.rrs.feature.dashboard.domain.model
 enum class UserRole {
     ADMIN,
     COORDINATOR,
-    EXECUTER,
+    EXECUTOR,
 }
 
 data class User(
     val uid: String = "",
     val fullName: String = "",
-    val role: UserRole = UserRole.EXECUTER,
+    val role: UserRole = UserRole.EXECUTOR,
     val address: String = "",
     val phone: String = "",
     val phoneAlt: String = "",

@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 import com.ref.rrs.feature.profile.components.CustomProfileHeader
 import com.ref.rrs.feature.profile.components.ProfileForm
@@ -45,13 +46,13 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = hiltViewModel(),
     onLogout: () -> Unit,
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val state by viewModel.uiState.collectAsState()
-
-    val isFormValid = state.user.fullName.isNotBlank() &&
-            state.user.email.isNotBlank() &&
-            Patterns.EMAIL_ADDRESS.matcher(state.user.email).matches()
-
+    val isFormValid = state.user?.let { user ->
+        user.fullName.isNotBlank()
+                && user.email.isNotBlank()
+                && Patterns.EMAIL_ADDRESS.matcher(user.email).matches()
+    } ?: false
 
     val pickMedia = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
@@ -81,62 +82,39 @@ fun ProfileScreen(
         }
     }
 
-
-    Scaffold(
-        containerColor = Color(0xFFF6F2EC)
-    ) { paddingValues ->
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFF6F2EC))
+    ) {
         Surface(modifier = modifier.fillMaxSize(), color = Color(0xFFF6F2EC)) {
             Box(modifier = Modifier.fillMaxSize()) {
-
-                Box(
-                    modifier = Modifier
-                        .size(360.dp)
-                        .align(Alignment.TopStart)
-                        .offset(x = (-80).dp, y = (-140).dp)
-                        .shadow(
-                            elevation = 16.dp,
-                            shape = CircleShape,
-                            spotColor = RrsOrangeDark
-                        )
-                        .clip(CircleShape)
-                        .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(RrsOrange, Color.Transparent)
-                            )
-                        )
-                )
-
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(paddingValues)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 24.dp)
-                        .padding(top = 16.dp, bottom = 16.dp)
                 ) {
-
                     CustomProfileHeader(
                         selectedImageUri = state.currentImageUri,
-                        defaultImageRes = state.user.profileImageUrl,
+                        defaultImageRes = state.user?.imageUrl ?: "",
                         isEditing = state.isEditing,
                         onEditClick = { viewModel.setEditing(true) },
                         onLogoutClick = { viewModel.logout(onLogout) },
                         onImageChange = onImageChange,
                     )
-
                     Spacer(modifier = Modifier.height(32.dp))
-
                     ProfileForm(
                         isEditing = state.isEditing,
-                        fullName = state.user.fullName,
+                        fullName = state.user?.fullName ?: "",
                         onFullNameChange = { viewModel.updateField("fullName", it) },
-                        email = state.user.email,
+                        email = state.user?.email ?: "",
                         onEmailChange = { viewModel.updateField("email", it) },
-                        phoneNumber = state.user.phone,
+                        phoneNumber = state.user?.phone ?: "",
                         onPhoneNumberChange = { viewModel.updateField("phone", it) },
-                        phoneAlt = state.user.phoneAlt,
+                        phoneAlt = state.user?.phoneAlt ?: "",
                         onPhoneAltChange = { viewModel.updateField("phoneAlt", it) },
-                        address = state.user.address,
+                        address = state.user?.address ?: "",
                         onAddressChange = { viewModel.updateField("address", it) },
                         isFormValid = isFormValid,
                         onSave = { viewModel.saveProfile() },

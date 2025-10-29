@@ -78,7 +78,6 @@ fun LoginScreen(
     var identifier by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    var rememberMe by remember { mutableStateOf(false) }
 
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
@@ -210,7 +209,7 @@ fun LoginScreen(
                             },
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                             keyboardActions = KeyboardActions(onDone = {
-                                if (loginEnabled) viewModel.login(identifier, password, rememberMe)
+                                if (loginEnabled) viewModel.login(identifier, password)
                             }),
                             isError = errorMessage != null
                         )
@@ -254,7 +253,7 @@ fun LoginScreen(
                             }
                         } else {
                             Button(
-                                onClick = { viewModel.login(identifier, password, rememberMe) },
+                                onClick = { viewModel.login(identifier, password) },
                                 enabled = loginEnabled,
                                 modifier = Modifier
                                     .fillMaxWidth()

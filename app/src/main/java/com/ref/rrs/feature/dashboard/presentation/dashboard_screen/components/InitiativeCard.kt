@@ -3,6 +3,7 @@ package com.ref.rrs.feature.dashboard.presentation.dashboard_screen.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -35,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,6 +53,7 @@ fun InitiativeCard(
     onClick: () -> Unit,
     onEdit: (Initiative) -> Unit,
     onDelete: (Initiative) -> Unit,
+    isCurrentUserAdmin: Boolean
 ) {
     val progressPercent = remember(item.startDate, item.endDate) {
         if (item.startDate != null && item.endDate != null) {
@@ -67,10 +70,12 @@ fun InitiativeCard(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .combinedClickable(
-                    onClick = { onClick() },
-                    onLongClick = { expanded = true }
-                ),
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onTap = { onClick() },
+                        onLongPress = { expanded = true }
+                    )
+                },
             shape = RoundedCornerShape(12.dp),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
         ) {
@@ -133,10 +138,9 @@ fun InitiativeCard(
         }
 
         DropdownMenu(
-            expanded = expanded,
+            expanded = isCurrentUserAdmin && expanded,
             onDismissRequest = { expanded = false }
         ) {
-
             DropdownMenuItem(
                 text = {
                     Row(verticalAlignment = Alignment.CenterVertically) {

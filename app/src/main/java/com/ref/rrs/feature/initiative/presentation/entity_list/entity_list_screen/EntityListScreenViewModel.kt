@@ -17,7 +17,6 @@ import javax.inject.Inject
 @HiltViewModel
 class EntityListScreenViewModel @Inject constructor(
     private val initiativeRepository: InitiativeRepository,
-    userRepository: UserRepository,
     sharedPrefsRepository: SharedPrefsRepository
 ) : ViewModel() {
 
@@ -31,15 +30,10 @@ class EntityListScreenViewModel @Inject constructor(
         sharedPrefsRepository
             .getCurrentUserId()
             .also { id ->
-                if(id.isNotBlank()) {
-                    viewModelScope.launch {
-                        val role = userRepository.getUser(id).role
-                        _state.update { it.copy(
-                            currentUserRole = role,
-                            loading = false
-                        ) }
-                    }
-                }
+                _state.update { it.copy(
+                    currentUserId = id,
+                    loading = false
+                ) }
             }
     }
 

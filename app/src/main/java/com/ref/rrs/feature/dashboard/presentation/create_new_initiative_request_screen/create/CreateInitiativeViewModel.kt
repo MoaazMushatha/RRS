@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ref.rrs.feature.dashboard.domain.model.Initiative
 import com.ref.rrs.feature.dashboard.domain.model.InitiativeCategory
+import com.ref.rrs.feature.dashboard.domain.model.InitiativeStatus
 import com.ref.rrs.feature.dashboard.domain.model.Notification
 import com.ref.rrs.feature.dashboard.domain.model.User
 import com.ref.rrs.feature.dashboard.domain.model.UserRole
@@ -15,7 +16,6 @@ import com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_
 import com.ref.rrs.feature.utils.Resource
 
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,7 +34,21 @@ class CreateInitiativeViewModel @Inject constructor(
     private val initiativeId: String? = savedStateHandle["initiativeId"]
     val isEditMode = !initiativeId.isNullOrBlank()
 
-    private val _initiativeState = MutableStateFlow(Initiative())
+    private val _initiativeState = MutableStateFlow(
+        Initiative(
+            id = "",
+            title = "",
+            description = "",
+            category = InitiativeCategory.FOOD,
+            startDate = Date(),
+            endDate = Date(),
+            coordinatorId = "",
+            executorId = "",
+            createdBy = "",
+            createdAt = Date(),
+            status = InitiativeStatus.ToBeMade
+        )
+    )
     val initiativeState: StateFlow<Initiative> = _initiativeState.asStateFlow()
 
     private var _oldInitiative: Initiative? = null
@@ -64,7 +78,7 @@ class CreateInitiativeViewModel @Inject constructor(
             _isLoading.value = true
             when (val result = initiativeRepository.getInitiativeById(id)) {
                 is Resource.Success -> {
-                    result.data?.let {
+                    result.data.let {
                         _initiativeState.value = it
                         _oldInitiative = it.copy()
                     }
@@ -79,7 +93,7 @@ class CreateInitiativeViewModel @Inject constructor(
 
     private suspend fun loadUsersByRole(role: UserRole, callback: (List<User>) -> Unit) {
         when (val result = userRepository.getUsersByRole(role)) {
-            is Resource.Success -> callback(result.data ?: emptyList())
+            is Resource.Success -> callback(result.data)
             is Resource.Error -> _errorMessage.value = result.message
             else -> {}
         }
@@ -88,7 +102,7 @@ class CreateInitiativeViewModel @Inject constructor(
     private fun loadUsers() {
         viewModelScope.launch {
             loadUsersByRole(UserRole.COORDINATOR) { _coordinators.value = it }
-            loadUsersByRole(UserRole.EXECUTER) { _executors.value = it }
+            loadUsersByRole(UserRole.EXECUTOR) { _executors.value = it }
         }
     }
 
@@ -350,7 +364,19 @@ class CreateInitiativeViewModel @Inject constructor(
     }
 
     private fun resetForm() {
-        _initiativeState.value = Initiative()
+        _initiativeState.value = Initiative(
+            id = "",
+            title = "",
+            description = "",
+            category = InitiativeCategory.FOOD,
+            startDate = Date(),
+            endDate = Date(),
+            coordinatorId = "",
+            executorId = "",
+            createdBy = "",
+            createdAt = Date(),
+            status = InitiativeStatus.ToBeMade
+        )
     }
 
     private fun generateInitiativeId(): String {

@@ -191,7 +191,7 @@ fun SuppliesInventoryScreen(
             floatingActionButton = {
                 when (screenMode) {
                     ScreenMode.SUPPLIES -> {
-                        if(state.currentUserRole == Role.Coordinator) {
+                        if(state.currentUserId == sharedState.initiative!!.coordinatorId) {
                             FloatingActionButton(
                                 onClick = {
                                     viewModel.apply {
@@ -219,7 +219,7 @@ fun SuppliesInventoryScreen(
                     }
 
                     ScreenMode.TRANSPORTS -> {
-                        if(state.currentUserRole == Role.Coordinator) {
+                        if(state.currentUserId == sharedState.initiative!!.executorId) {
                             FloatingActionButton(
                                 onClick = {
                                     viewModel.apply {
@@ -332,7 +332,7 @@ fun SuppliesInventoryScreen(
                                 items(filteredSupplies, key = { it.id }) { supply ->
                                     SupplyCard(
                                         supply = supply,
-                                        isCoordinator = state.currentUserRole == Role.Coordinator,
+                                        isCoordinator = state.currentUserId == sharedState.initiative!!.coordinatorId,
                                         onEdit = {
                                             viewModel.apply {
                                                 onAction(
@@ -370,7 +370,7 @@ fun SuppliesInventoryScreen(
                                     TransportCard(
                                         transport = transport,
                                         transportedSupply = state.supplies.find { it.id == transport.supplyId }!!,
-                                        isCoordinator = state.currentUserRole == Role.Coordinator,
+                                        isCoordinator = state.currentUserId == sharedState.initiative!!.coordinatorId,
                                         onEdit = {
                                             viewModel.apply {
                                                 onAction(
@@ -407,7 +407,7 @@ fun SuppliesInventoryScreen(
                                 items(filteredDeliveries, key = { it.id }) { delivery ->
                                     DeliveryCard(
                                         delivery = delivery,
-                                        isExecutor = state.currentUserRole == Role.Executor,
+                                        isExecutor = state.currentUserId == sharedState.initiative!!.executorId,
                                         onMarkReceived = { id, delivered ->
                                             viewModel.onAction(SuppliesInventoryScreenAction.OnSupplyDeliveredChange(
                                                 initiativeId = sharedState.initiative?.id!!,

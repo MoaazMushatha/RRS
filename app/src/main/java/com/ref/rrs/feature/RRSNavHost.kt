@@ -1,14 +1,19 @@
 package com.ref.rrs.feature
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.ref.rrs.feature.authentication.presentation.login_screen.LoginScreen
 import com.ref.rrs.feature.initiative.presentation.InitiativeNavHost
+import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
+import com.ref.rrs.feature.initiative.presentation.components.setStatusBarColor
 import com.ref.rrs.feature.main.MainScreen
 import com.ref.rrs.feature.splash.SplashScreen
 import kotlinx.serialization.Serializable
@@ -18,6 +23,9 @@ fun RRSNavHost(
     modifier: Modifier = Modifier,
     viewModel: RRSNavHostViewModel = hiltViewModel()
 ) {
+    setStatusBarColor(Color(0xFFF6F2EC))
+    setNavigationBarColor(Color(0xFFF6F2EC))
+
     val navController = rememberNavController()
 
     NavHost(
@@ -25,12 +33,14 @@ fun RRSNavHost(
         startDestination = Route.SplashScreen,
         modifier = modifier
             .fillMaxSize()
+            .background(Color(0xFFF6F2EC))
     ) {
         composable<Route.SplashScreen> {
             SplashScreen(
                 modifier = Modifier
                     .fillMaxSize(),
                 onSplashFinished = {
+                    navController.popBackStack()
                     if(viewModel.getCurrentUserId().isBlank()) {
                         navController.navigate(Route.AuthenticationScreen)
                     } else {
@@ -52,6 +62,9 @@ fun RRSNavHost(
             MainScreen(
                 modifier = modifier
                     .fillMaxSize(),
+                onOpenInitiative = {
+                    navController.navigate(Route.InitiativeScreen(it))
+                },
                 onLogout = {
                     navController.apply {
                         popBackStack()
@@ -84,5 +97,7 @@ private sealed interface Route {
     data object MainScreen : Route
 
     @Serializable
-    data object InitiativeScreen : Route
+    data class InitiativeScreen(
+        val initiativeId: String
+    ) : Route
 }

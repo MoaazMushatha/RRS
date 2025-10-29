@@ -1,6 +1,5 @@
 package com.ref.rrs.feature.profile.components
 
-
 import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -54,8 +53,6 @@ import coil3.request.ImageRequest
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
-
-
 
 @Composable
 fun CustomProfileHeader(
@@ -146,68 +143,79 @@ fun CustomProfileHeader(
             Box(
                 modifier = Modifier
                     .size(140.dp)
-                    .shadow(
-                        elevation = 16.dp,
-                        shape = CircleShape
-                    )
-                    .clip(CircleShape)
                     .background(Color.White)
             ) {
-                if (selectedImageUri != null) {
-                    Image(
-                        painter = rememberAsyncImagePainter(
-                            ImageRequest.Builder(context)
-                                .data(selectedImageUri)
-                                .build()
-                        ),
-                        contentDescription = "Selected Profile Image",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(140.dp)
-                            .clip(CircleShape)
-                    )
-                } else if (defaultImageRes != null) {
-                    Image(
-                        painter = rememberAsyncImagePainter(defaultImageRes),
-                        contentDescription = "Profile Image",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(140.dp)
-                            .clip(CircleShape)
-                    )
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .size(140.dp)
-                            .clip(CircleShape)
-                            .background(RrsOrange.copy(alpha = 0.1f)),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Person,
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFFF6F2EC))
+                ) {
+                    if (selectedImageUri != null) {
+                        Image(
+                            painter = rememberAsyncImagePainter(
+                                ImageRequest.Builder(context)
+                                    .data(selectedImageUri)
+                                    .build()
+                            ),
+                            contentDescription = "Selected Profile Image",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(140.dp)
+                                .shadow(
+                                    elevation = 16.dp,
+                                    shape = CircleShape
+                                )
+                                .clip(CircleShape)
+                        )
+                    } else if (defaultImageRes != null) {
+                        Image(
+                            painter = rememberAsyncImagePainter(defaultImageRes),
                             contentDescription = "Profile Image",
-                            tint = RrsOrange,
-                            modifier = Modifier.size(60.dp)
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(140.dp)
+                                .shadow(
+                                    elevation = 16.dp,
+                                    shape = CircleShape
+                                )
+                                .clip(CircleShape)
                         )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .size(140.dp)
+                                .shadow(
+                                    elevation = 16.dp,
+                                    shape = CircleShape
+                                )
+                                .clip(CircleShape)
+                                .background(RrsOrange.copy(alpha = 0.1f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Person,
+                                contentDescription = "Profile Image",
+                                tint = RrsOrange,
+                                modifier = Modifier.size(60.dp)
+                            )
+                        }
                     }
-                }
-
-                if (isEditing) {
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomEnd)
-                            .size(40.dp)
-                            .clip(CircleShape)
-                            .background(RrsOrange)
-                            .clickable { onImageChange() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Edit,
-                            contentDescription = "Edit Profile Image",
-                            tint = Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
+                    if (isEditing) {
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(RrsOrange)
+                                .clickable { onImageChange() },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Edit Profile Image",
+                                tint = Color.White,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }

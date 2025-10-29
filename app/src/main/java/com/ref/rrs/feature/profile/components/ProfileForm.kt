@@ -73,8 +73,6 @@ fun ProfileForm(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-
-
         if (isEditing) {
             OutlinedTextField(
                 value = fullName,
@@ -101,8 +99,6 @@ fun ProfileForm(
                 modifier = Modifier.fillMaxWidth()
             )
         }
-
-
 
         if (isEditing) {
             OutlinedTextField(

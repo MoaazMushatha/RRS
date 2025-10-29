@@ -24,17 +24,15 @@ class InitiativeScreenViewModel @Inject constructor (
     val state = _state.asStateFlow()
 
     init {
-        _state.update { it.copy(loading = true) }
-        (savedStateHandle.get<String>("initiativeId") ?: "SPW2ytP4NEqYy6lXdetv").also { id ->
+        savedStateHandle.get<String>("initiativeId")?.let { id ->
+            _state.update { it.copy(loading = true) }
             viewModelScope.launch(Dispatchers.IO) {
                 val initiative = initiativeRepository.getInitiative(id)
-//                val admin = userRepository.getUser(initiative.createdBy)
                 val coordinator = userRepository.getUser(initiative.coordinatorId)
                 val executor = userRepository.getUser(initiative.executorId)
                 _state.update { it.copy(
                     loading = false,
                     initiative = initiative,
-//                    admin = admin,
                     coordinator = coordinator,
                     executor = executor
                 ) }

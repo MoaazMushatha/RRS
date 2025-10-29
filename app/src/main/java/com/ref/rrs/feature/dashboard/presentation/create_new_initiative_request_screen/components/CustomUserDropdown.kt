@@ -28,8 +28,6 @@ import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
 
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CustomUserDropdown(
