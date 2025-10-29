@@ -1,6 +1,5 @@
 package com.ref.rrs.feature.dashboard.presentation.add_user_screen
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,9 +39,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.ref.rrs.feature.dashboard.presentation.add_user_screen.components.UserForm
-
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
@@ -50,12 +48,10 @@ import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
 import kotlinx.coroutines.launch
 
-
 @Composable
 fun AddUserScreen(
     modifier: Modifier = Modifier,
-    onUserAdded: () -> Unit = {},
-    bottomNavigation: @Composable () -> Unit = {},
+    onUserAdded: () -> Unit,
     viewModel: AddUserViewModel = hiltViewModel()
 ) {
 
@@ -83,7 +79,6 @@ fun AddUserScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = bottomNavigation,
         containerColor = Color(0xFFF6F2EC)
     ) { paddingValues ->
         Surface(modifier = modifier.fillMaxSize(), color = Color(0xFFF6F2EC)) {
@@ -202,18 +197,7 @@ fun AddUserScreen(
 private fun AddUserScreenPreview() {
     RRSTheme {
         AddUserScreen(
-            onUserAdded = {},
-            bottomNavigation = {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .background(Color.White),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Bottom Navigation")
-                }
-            }
+            onUserAdded = {}
         )
     }
 }

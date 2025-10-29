@@ -14,7 +14,6 @@ import com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_
 import com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_screen.data.repository.NotificationRepository
 import com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_screen.data.repository.UserRepository
 import com.ref.rrs.feature.utils.Resource
-
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +22,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.util.*
 import javax.inject.Inject
+
 @HiltViewModel
 class CreateInitiativeViewModel @Inject constructor(
     private val initiativeRepository: InitiativeRepository,

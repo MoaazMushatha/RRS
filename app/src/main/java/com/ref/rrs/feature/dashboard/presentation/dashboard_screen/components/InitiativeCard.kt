@@ -1,8 +1,6 @@
 package com.ref.rrs.feature.dashboard.presentation.dashboard_screen.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,11 +54,10 @@ fun InitiativeCard(
     isCurrentUserAdmin: Boolean
 ) {
     val progressPercent = remember(item.startDate, item.endDate) {
-        if (item.startDate != null && item.endDate != null) {
-            val total = item.endDate.time - item.startDate.time
-            val elapsed = Date().time - item.startDate.time
-            ((elapsed * 100 / total).coerceIn(0, 100)).toInt()
-        } else 0
+        val total = item.endDate.time - item.startDate.time
+        if(total == 0L) return@remember 100
+        val elapsed = Date().time - item.startDate.time
+        ((elapsed * 100 / total).coerceIn(0, 100)).toInt()
     }
 
     var expanded by remember { mutableStateOf(false) }
