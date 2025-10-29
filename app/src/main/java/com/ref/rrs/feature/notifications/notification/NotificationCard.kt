@@ -1,10 +1,8 @@
-package com.ref.rrs.feature.notification
+package com.ref.rrs.feature.notifications.notification
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,26 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-<<<<<<< HEAD
 import com.github.marlonlom.utilities.timeago.TimeAgo
 import com.ref.rrs.R
-import com.ref.rrs.feature.dashboard.domain.model.Notification
-=======
-import com.ref.rrs.notification.NotificationItem
->>>>>>> 5f40ad29d6178b48ba6552af0b2b53d2562ac98f
+import com.ref.rrs.feature.notifications.domain.model.Notification
 import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
-
-
-
-
 
 @Composable
 fun NotificationCard(

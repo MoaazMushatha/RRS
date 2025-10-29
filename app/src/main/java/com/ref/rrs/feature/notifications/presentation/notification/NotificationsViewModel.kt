@@ -1,10 +1,11 @@
-package com.ref.rrs.feature.dashboard.presentation.notification
+package com.ref.rrs.feature.notifications.presentation.notification
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.firebase.auth.FirebaseAuth
-import com.ref.rrs.feature.dashboard.domain.model.Notification
-import com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_screen.data.repository.NotificationRepository
+import com.ref.rrs.feature.notifications.domain.model.Notification
+import com.ref.rrs.feature.notifications.data.repository.NotificationRepository
+import com.ref.rrs.feature.notifications.data.repository.SharedPrefsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,7 @@ import javax.inject.Inject
 @HiltViewModel
 class NotificationsViewModel @Inject constructor(
     private val notificationRepository: NotificationRepository,
-    private val auth: FirebaseAuth
+    private val sharedPrefsRepository: SharedPrefsRepository
 ) : ViewModel() {
 
     private val _notifications = MutableStateFlow<List<Notification>>(emptyList())
@@ -28,18 +29,15 @@ class NotificationsViewModel @Inject constructor(
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
-    private val currentUserId: String?
-        get() = auth.currentUser?.uid
-
     init {
         loadNotifications()
     }
 
     fun loadNotifications() {
         viewModelScope.launch {
-            val userId = currentUserId
-            if (userId == null) {
-                _errorMessage.value = "يجب تسجيل الدخول أولاً"
+            val userId = sharedPrefsRepository.getCurrentUserId()
+            if (userId.isBlank()) {
+                _errorMessage.value = "Needs to login first"
                 return@launch
             }
 
@@ -49,14 +47,15 @@ class NotificationsViewModel @Inject constructor(
                 _notifications.value = notificationsList.sortedByDescending { it.createdAt }
                 _errorMessage.value = null
             } catch (e: Exception) {
-                _errorMessage.value = "فشل في تحميل الإشعارات: ${e.message}"
+                _errorMessage.value = "Failed loading notifications: ${e.message}"
             }
             _isLoading.value = false
         }
     }
 
     fun markAsRead(notificationId: String) {
-        val userId = currentUserId ?: return
+        val userId = sharedPrefsRepository.getCurrentUserId().ifBlank { return }
+
         viewModelScope.launch {
             try {
                 notificationRepository.updateReadState(userId, notificationId, true)
@@ -66,13 +65,13 @@ class NotificationsViewModel @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                _errorMessage.value = "فشل في تحديث حالة الإشعار"
+                _errorMessage.value = "Failed updating notification status"
             }
         }
     }
 
     fun toggleRead(notificationId: String, currentState: Boolean) {
-        val userId = currentUserId ?: return
+        val userId = sharedPrefsRepository.getCurrentUserId().ifBlank { return }
         viewModelScope.launch {
             try {
                 val newState = !currentState
@@ -83,13 +82,13 @@ class NotificationsViewModel @Inject constructor(
                     }
                 }
             } catch (e: Exception) {
-                _errorMessage.value = "تعذر تعديل حالة الإشعار"
+                _errorMessage.value = "Failed updating notification status"
             }
         }
     }
 
     fun markAllAsRead() {
-        val userId = currentUserId ?: return
+        val userId = sharedPrefsRepository.getCurrentUserId().ifBlank { return }
         viewModelScope.launch {
             try {
                 val unread = _notifications.value.filter { !it.isRead }
@@ -100,7 +99,7 @@ class NotificationsViewModel @Inject constructor(
                     list.map { it.copy(isRead = true) }
                 }
             } catch (e: Exception) {
-                _errorMessage.value = "فشل في تحديث جميع الإشعارات"
+                _errorMessage.value = "Failed updating all notifications"
             }
         }
     }

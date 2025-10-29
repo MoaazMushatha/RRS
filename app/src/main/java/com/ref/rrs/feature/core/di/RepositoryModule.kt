@@ -1,7 +1,7 @@
 package com.ref.rrs.feature.core.di
 
-import com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_screen.data.repository.NotificationRepository
-import com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_screen.data.repository.NotificationRepositoryImpl
+import com.ref.rrs.feature.notifications.data.repository.NotificationRepository
+import com.ref.rrs.feature.notifications.data.repository.NotificationRepositoryImpl
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

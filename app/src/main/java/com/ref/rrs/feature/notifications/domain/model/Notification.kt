@@ -1,4 +1,4 @@
-package com.ref.rrs.feature.dashboard.domain.model
+package com.ref.rrs.feature.notifications.domain.model
 
 data class Notification(
     val id: String = "",

@@ -15,8 +15,6 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object CoreModule {
 
-
-
     @Provides
     @Singleton
     fun provideFirebaseAuth() = Firebase.auth

@@ -1,9 +1,10 @@
-package com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_screen.data.repository
+package com.ref.rrs.feature.notifications.data.repository
 
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
-import com.ref.rrs.feature.dashboard.domain.model.Notification
-import com.ref.rrs.feature.utils.Resource
+import com.ref.rrs.feature.notifications.domain.model.Notification
+import com.ref.rrs.feature.notifications.utils.Resource
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
@@ -86,7 +87,7 @@ class NotificationRepositoryImpl @Inject constructor(
                 val map = mapOf(
                     "isActive" to false,
                     "body" to (doc.getString("body") + (revokeReason?.let { " — $it" } ?: "")),
-                    "revokedAt" to com.google.firebase.Timestamp.now()
+                    "revokedAt" to Timestamp.now()
                 )
                 batch.update(doc.reference, map)
             }

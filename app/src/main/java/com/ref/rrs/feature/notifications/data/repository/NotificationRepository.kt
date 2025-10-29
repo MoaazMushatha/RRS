@@ -1,7 +1,7 @@
-package com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_screen.data.repository
+package com.ref.rrs.feature.notifications.data.repository
 
-import com.ref.rrs.feature.dashboard.domain.model.Notification
-import com.ref.rrs.feature.utils.Resource
+import com.ref.rrs.feature.notifications.domain.model.Notification
+import com.ref.rrs.feature.notifications.utils.Resource
 
 
 interface NotificationRepository {
