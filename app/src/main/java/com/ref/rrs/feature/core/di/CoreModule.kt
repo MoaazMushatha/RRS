@@ -17,12 +17,10 @@ object CoreModule {
 
     @Provides
     @Singleton
-    fun provideFirebaseFirestore() = Firebase.firestore
-
-
+    fun provideFirebaseAuth() = Firebase.auth
     @Provides
     @Singleton
-    fun provideFirebaseAuth() = Firebase.auth
+    fun provideFirebaseFirestore() = Firebase.firestore
 
     @Provides
     @Singleton

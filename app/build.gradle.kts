@@ -56,9 +56,12 @@ dependencies {
     implementation(libs.firebase.firestore)
     implementation(libs.firebase.storage)
     implementation(libs.firebase.messaging)
+<<<<<<< HEAD
     implementation(libs.play.services.maps)
     implementation(libs.androidx.compose.material)
     implementation(libs.androidx.compose.foundation.layout)
+=======
+>>>>>>> feature/notifications
     implementation(libs.firebase.auth)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
@@ -79,6 +82,7 @@ dependencies {
     // kotlinx-serialization
     implementation(libs.kotlinx.serialization.json)
 
+<<<<<<< HEAD
     // coil
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
@@ -91,4 +95,7 @@ dependencies {
 
     // extended icons
     implementation(libs.androidx.compose.material.icons.extended)
+=======
+    implementation(libs.timeago)
+>>>>>>> feature/notifications
 }
