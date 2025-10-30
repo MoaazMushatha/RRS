@@ -1,5 +1,6 @@
 package com.ref.rrs.feature.authentication.presentation.login_screen
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -60,6 +62,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ref.rrs.R
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
@@ -68,9 +71,8 @@ import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
 import kotlinx.coroutines.launch
 
-
 @Composable
-fun LoginScreen(
+private fun LoginScreen2(
     modifier: Modifier = Modifier,
     viewModel: LoginViewModel = hiltViewModel(),
     onLoginSuccess: () -> Unit
@@ -79,9 +81,9 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
-    val isLoading by viewModel.isLoading.collectAsState()
-    val errorMessage by viewModel.errorMessage.collectAsState()
-    val loginSuccess by viewModel.loginSuccess.collectAsState()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+    val loginSuccess by viewModel.loginSuccess.collectAsStateWithLifecycle()
 
     val loginEnabled = identifier.isNotBlank() && password.isNotBlank() && !isLoading
 
@@ -173,7 +175,11 @@ fun LoginScreen(
                                 cursorColor = RrsOrangeDark,
                                 focusedTextColor = RrsGray900,
                                 unfocusedTextColor = RrsGray900,
-                                focusedLabelColor = RrsOrangeDark
+                                focusedLabelColor = RrsOrangeDark,
+                                selectionColors = TextSelectionColors(
+                                    handleColor = RrsOrange,
+                                    backgroundColor = RrsOrange.copy(0.2f)
+                                )
                             ),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                             isError = errorMessage != null
@@ -196,6 +202,10 @@ fun LoginScreen(
                                 cursorColor = RrsOrangeDark,
                                 focusedTextColor = RrsGray900,
                                 unfocusedTextColor = RrsGray900,
+                                selectionColors = TextSelectionColors(
+                                    handleColor = RrsOrange,
+                                    backgroundColor = RrsOrange.copy(0.2f)
+                                )
                             ),
                             visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                             trailingIcon = {
@@ -213,32 +223,6 @@ fun LoginScreen(
                             }),
                             isError = errorMessage != null
                         )
-
-                        /*Spacer(modifier = Modifier.height(10.dp))
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(
-                                    checked = rememberMe,
-                                    onCheckedChange = { rememberMe = it },
-                                    colors = CheckboxDefaults.colors(
-                                        checkedColor = RrsOrange
-                                    )
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text("Remember me", color = RrsGray700)
-                            }
-
-                            Text(
-                                text = "Forgot?",
-                                color = RrsOrangeDark,
-                                modifier = Modifier.clickable { onForgotPassword() }
-                            )
-                        }*/
                     }
 
                     Column(modifier = Modifier.fillMaxWidth()) {
@@ -273,170 +257,190 @@ fun LoginScreen(
     }
 }
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
-private fun LoginScreen2(
+fun LoginScreen(
     modifier: Modifier = Modifier,
-    onLogin: (identifier: String, password: String, remember: Boolean) -> Unit,
-    onForgot: () -> Unit,
+    viewModel: LoginViewModel = hiltViewModel(),
+    onLoginSuccess: () -> Unit
 ) {
     var identifier by remember { mutableStateOf("") } // email or phone
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
-    var rememberMe by remember { mutableStateOf(false) }
 
-    val loginEnabled = identifier.isNotBlank() && password.isNotBlank()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+    val loginSuccess by viewModel.loginSuccess.collectAsStateWithLifecycle()
 
-    Surface(modifier = modifier.fillMaxSize(), color = Color(0xFFF6F2EC)) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .size(360.dp)
-                    .offset(x = (-80).dp, y = (-140).dp)
-                    .shadow(
-                        elevation = 16.dp,
-                        shape = CircleShape,
-                        spotColor = RrsOrangeDark
-                    )
-                    .clip(CircleShape)
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(RrsOrange, Color.Transparent)
-                        )
-                    )
-            )
+    val loginEnabled = identifier.isNotBlank() && password.isNotBlank() && !isLoading
 
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(horizontal = 24.dp)
-                    .padding(top = 120.dp, bottom = 28.dp),
-                verticalArrangement = Arrangement.SpaceBetween
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.reach_logo),
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    LaunchedEffect(loginSuccess) {
+        if (loginSuccess) {
+            onLoginSuccess()
+        }
+    }
+
+    LaunchedEffect(errorMessage) {
+        errorMessage?.let { message ->
+            scope.launch {
+                snackbarHostState.showSnackbar(message)
+                viewModel.clearError()
+            }
+        }
+    }
+
+    Scaffold(
+        modifier = Modifier
+            .fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) {
+        Surface(modifier = modifier.fillMaxSize(), color = Color(0xFFF6F2EC)) {
+            Box(modifier = Modifier.fillMaxSize()) {
+                Box(
                     modifier = Modifier
-                        .size(200.dp)
+                        .size(360.dp)
+                        .offset(x = (-80).dp, y = (-140).dp)
                         .shadow(
                             elevation = 16.dp,
-                            shape = CircleShape
+                            shape = CircleShape,
+                            spotColor = RrsOrangeDark
                         )
+                        .clip(CircleShape)
                         .background(
-                            color = Color(0xFFF6F2EC),
-                            shape = CircleShape
+                            brush = Brush.verticalGradient(
+                                colors = listOf(RrsOrange, Color.Transparent)
+                            )
                         )
                 )
 
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = "Login",
-                        fontSize = 34.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = RrsGray900
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                    OutlinedTextField(
-                        value = identifier,
-                        onValueChange = { identifier = it },
-                        label = { Text("Email or phone") },
-                        singleLine = true,
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(horizontal = 24.dp)
+                        .padding(top = 120.dp, bottom = 28.dp),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.reach_logo),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
                         modifier = Modifier
-                            .fillMaxWidth(),
-                        shape = RoundedCornerShape(28.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = RrsOrangeDark,
-                            unfocusedBorderColor = RrsOrange.copy(alpha = 0.6f),
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            cursorColor = RrsOrangeDark,
-                            focusedTextColor = RrsGray900,
-                            unfocusedTextColor = RrsGray900,
-                            focusedLabelColor = RrsOrangeDark
-                        ),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    OutlinedTextField(
-                        value = password,
-                        onValueChange = { password = it },
-                        label = { Text("Password") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(28.dp),
-                        modifier = Modifier
-                            .fillMaxWidth(),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = RrsOrangeDark,
-                            unfocusedBorderColor = RrsOrange.copy(alpha = 0.6f),
-                            focusedContainerColor = Color.White,
-                            unfocusedContainerColor = Color.White,
-                            cursorColor = RrsOrangeDark,
-                            focusedTextColor = RrsGray900,
-                            unfocusedTextColor = RrsGray900,
-                        ),
-                        visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                        trailingIcon = {
-                            IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                                Icon(
-                                    painter = if (passwordVisible)
-                                        painterResource(R.drawable.ic_visibility)
-                                    else
-                                        painterResource(R.drawable.ic_visibility_off),
-                                    contentDescription = if (passwordVisible) "Hide password" else "Show password",
-                                    tint = RrsOrangeDark
-                                )
-                            }
-                        },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                        keyboardActions = KeyboardActions(onDone = {
-                            if (loginEnabled) onLogin(identifier, password, rememberMe)
-                        })
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(
-                                checked = rememberMe,
-                                onCheckedChange = { rememberMe = it },
-                                colors = CheckboxDefaults.colors(
-                                    checkedColor = RrsOrange
-                                )
+                            .size(200.dp)
+                            .shadow(
+                                elevation = 16.dp,
+                                shape = CircleShape
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Remember me", color = RrsGray700)
-                        }
+                            .background(
+                                color = Color(0xFFF6F2EC),
+                                shape = CircleShape
+                            )
+                    )
 
+                    Column(modifier = Modifier.fillMaxWidth()) {
                         Text(
-                            text = "Forgot?",
-                            color = RrsOrangeDark,
-                            modifier = Modifier.clickable { onForgot() }
+                            text = "Login",
+                            fontSize = 34.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = RrsGray900
+                        )
+                        Spacer(modifier = Modifier.height(24.dp))
+                        OutlinedTextField(
+                            value = identifier,
+                            onValueChange = { identifier = it },
+                            label = { Text("Email or phone") },
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            shape = RoundedCornerShape(28.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = RrsOrangeDark,
+                                unfocusedBorderColor = RrsOrange.copy(alpha = 0.6f),
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White,
+                                cursorColor = RrsOrangeDark,
+                                focusedTextColor = RrsGray900,
+                                unfocusedTextColor = RrsGray900,
+                                focusedLabelColor = RrsOrangeDark,
+                                selectionColors = TextSelectionColors(
+                                    handleColor = RrsOrange,
+                                    backgroundColor = RrsOrange.copy(0.2f)
+                                )
+                            ),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        )
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        OutlinedTextField(
+                            value = password,
+                            onValueChange = { password = it },
+                            label = { Text("Password") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(28.dp),
+                            modifier = Modifier
+                                .fillMaxWidth(),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedBorderColor = RrsOrangeDark,
+                                unfocusedBorderColor = RrsOrange.copy(alpha = 0.6f),
+                                focusedContainerColor = Color.White,
+                                unfocusedContainerColor = Color.White,
+                                cursorColor = RrsOrangeDark,
+                                focusedTextColor = RrsGray900,
+                                unfocusedTextColor = RrsGray900,
+                                focusedLabelColor = RrsOrangeDark,
+                                selectionColors = TextSelectionColors(
+                                    handleColor = RrsOrange,
+                                    backgroundColor = RrsOrange.copy(0.2f)
+                                )
+                            ),
+                            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                IconButton(onClick = { passwordVisible = !passwordVisible }) {
+                                    Icon(
+                                        painter = if (passwordVisible)
+                                            painterResource(R.drawable.ic_visibility)
+                                        else
+                                            painterResource(R.drawable.ic_visibility_off),
+                                        contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                                        tint = RrsOrangeDark
+                                    )
+                                }
+                            },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                            keyboardActions = KeyboardActions(onDone = {
+                                if (loginEnabled) viewModel.login(identifier, password)
+                            })
                         )
                     }
-                }
 
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Button(
-                        onClick = { onLogin(identifier, password, rememberMe) },
-                        enabled = loginEnabled,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(56.dp),
-                        shape = RoundedCornerShape(28.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = if (loginEnabled) RrsOrange else RrsOrange.copy(
-                                alpha = 0.5f
-                            )
-                        )
-                    ) {
-                        Text(text = "Login", color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        if (isLoading) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(56.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                CircularProgressIndicator(color = RrsOrange)
+                            }
+                        } else {
+                            Button(
+                                onClick = { viewModel.login(identifier, password) },
+                                enabled = loginEnabled,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(56.dp),
+                                shape = RoundedCornerShape(28.dp),
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = if (loginEnabled) RrsOrange else RrsOrange.copy(alpha = 0.5f)
+                                )
+                            ) {
+                                Text(text = "Login", color = Color.White, fontWeight = FontWeight.SemiBold)
+                            }
+                        }
                     }
                 }
             }
@@ -448,9 +452,8 @@ private fun LoginScreen2(
 @Composable
 private fun LoginScreenPreview() {
     RRSTheme {
-        LoginScreen2(
-            onLogin = { _, _, _ -> },
-            onForgot = {},
+        LoginScreen(
+            onLoginSuccess = {}
         )
     }
 }

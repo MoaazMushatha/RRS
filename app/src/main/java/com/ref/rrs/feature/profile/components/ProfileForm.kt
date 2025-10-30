@@ -1,6 +1,5 @@
 package com.ref.rrs.feature.profile.components
 
-
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

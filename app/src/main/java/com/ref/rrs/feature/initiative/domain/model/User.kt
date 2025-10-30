@@ -8,7 +8,7 @@ data class User(
     val phoneAlt: String,
     val role: Role,
     val address: String,
-    val image: String
+    val imageUrl: String
 )
 
 enum class Role {

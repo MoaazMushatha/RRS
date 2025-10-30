@@ -1,6 +1,7 @@
 package com.ref.rrs.feature.profile.components
 
 import android.net.Uri
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,12 +43,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import com.ref.rrs.ui.theme.RrsGray700
@@ -57,7 +60,7 @@ import com.ref.rrs.ui.theme.RrsOrange
 @Composable
 fun CustomProfileHeader(
     selectedImageUri: Uri?,
-    defaultImageRes: String?,
+    defaultImageRes: String,
     isEditing: Boolean,
     onEditClick: () -> Unit,
     onLogoutClick: () -> Unit,
@@ -160,33 +163,23 @@ fun CustomProfileHeader(
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(140.dp)
-                                .shadow(
-                                    elevation = 16.dp,
-                                    shape = CircleShape
-                                )
                                 .clip(CircleShape)
+                                .background(RrsOrange.copy(alpha = 0.1f))
                         )
-                    } else if (defaultImageRes != null) {
-                        Image(
-                            painter = rememberAsyncImagePainter(defaultImageRes),
+                    } else if (defaultImageRes.isNotBlank()) {
+                        AsyncImage(
+                            model = defaultImageRes,
                             contentDescription = "Profile Image",
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .size(140.dp)
-                                .shadow(
-                                    elevation = 16.dp,
-                                    shape = CircleShape
-                                )
                                 .clip(CircleShape)
+                                .background(RrsOrange.copy(alpha = 0.1f))
                         )
                     } else {
                         Box(
                             modifier = Modifier
                                 .size(140.dp)
-                                .shadow(
-                                    elevation = 16.dp,
-                                    shape = CircleShape
-                                )
                                 .clip(CircleShape)
                                 .background(RrsOrange.copy(alpha = 0.1f)),
                             contentAlignment = Alignment.Center

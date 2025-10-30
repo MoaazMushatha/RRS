@@ -40,6 +40,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ref.rrs.R
+import com.ref.rrs.feature.dashboard.domain.model.InitiativeStatus
 import com.ref.rrs.feature.initiative.domain.model.Entity
 import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
 import com.ref.rrs.feature.initiative.presentation.components.setStatusBarColor
@@ -109,8 +110,9 @@ private fun <T> EntityListScreen(
             modifier = modifier.fillMaxSize(),
             floatingActionButton = {
                 if (
-                    (title == "Photographers" && state.currentUserId == sharedState.initiative!!.coordinatorId)
-                        || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserId == sharedState.initiative!!.executorId)
+                    sharedState.initiative!!.status == InitiativeStatus.Running.name
+                    && ((title == "Photographers" && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                            || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserId == sharedState.initiative!!.executorId))
                 ) {
                     FloatingActionButton(onClick = onAdd, containerColor = RrsOrange) {
                         Icon(
@@ -199,9 +201,10 @@ private fun <T> EntityListScreen(
                         items(filteredItems, key = { item -> getItemId(item) }) { item ->
                             EntityItem(
                                 onItemClick = {
-                                    if(
-                                        (title == "Photographers" && state.currentUserId == sharedState.initiative!!.coordinatorId)
-                                        || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserId == sharedState.initiative!!.executorId)
+                                    if (
+                                        sharedState.initiative!!.status == InitiativeStatus.Running.name
+                                        && ((title == "Photographers" && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                                                || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserId == sharedState.initiative!!.executorId))
                                     ) {
                                         onItemClick(it)
                                     }

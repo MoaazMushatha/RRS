@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -27,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -47,36 +49,22 @@ fun NotificationsScreen(
     val notifications by viewModel.notifications.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
 
-    Scaffold(
+    Box(
         modifier = modifier
-            .fillMaxSize(),
-        contentWindowInsets = WindowInsets.safeDrawing
-    ) { paddingValues ->
+            .fillMaxSize()
+            .background(Color(0xFFF6F2EC))
+    ) {
         Column(
             Modifier
                 .fillMaxSize()
-                .padding(paddingValues)
                 .padding(16.dp)
         ) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Notifications",
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold
-                )
-
-                IconButton(onClick = { viewModel.markAllAsRead() }) {
-                    Icon(
-                        painterResource(R.drawable.reach_logo),
-                        contentDescription = "Mark all",
-                        tint = RrsOrange
-                    )
-                }
-            }
+            Text(
+                text = "Notifications",
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -91,7 +79,10 @@ fun NotificationsScreen(
             } else if (notifications.isEmpty()) {
                 EmptyNotificationView()
             } else {
-                LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                LazyColumn(
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(vertical = 12.dp)
+                ) {
                     items(notifications, key = { it.id }) { notif ->
                         NotificationCard(
                             notification = notif,
@@ -102,77 +93,6 @@ fun NotificationsScreen(
                                 viewModel.toggleRead(notif.id, notif.isRead)
                             }
                         )
-                    }
-                }
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "Notifications",
-                        fontSize = 24.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = RrsGray900
-                    )
-
-                    IconButton(
-                        onClick = { /*onMarkAllAsRead*/ }
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_launcher_foreground), // You'll need to add this icon
-                            contentDescription = "Mark all as read",
-                            tint = RrsOrange,
-                            modifier = Modifier.size(24.dp)
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                if (notifications.isEmpty()) {
-                    // Empty state
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.reach_logo),
-                            contentDescription = "No notifications",
-                            tint = RrsGray700,
-                            modifier = Modifier.size(64.dp)
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "No notifications yet",
-                            fontSize = 18.sp,
-                            color = RrsGray700,
-                            fontWeight = FontWeight.Medium
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text(
-                            text = "We'll notify you when something new arrives",
-                            fontSize = 14.sp,
-                            color = RrsGray700,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(notifications, key = { it.id }) { notification ->
-                            NotificationCard(
-                                notification = notification,
-                                onClick = { /*onNotificationClick(notification)*/ },
-                                onToggleRead = {  }
-                            )
-                        }
                     }
                 }
             }
@@ -189,7 +109,6 @@ fun EmptyNotificationView() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-
         Box(
             modifier = Modifier
                 .size(110.dp)
@@ -198,7 +117,7 @@ fun EmptyNotificationView() {
             contentAlignment = Alignment.Center
         ) {
             Icon(
-                painter = painterResource(R.drawable.ic_launcher_foreground),
+                painter = painterResource(R.drawable.reach_logo),
                 contentDescription = null,
                 tint = RrsOrange,
                 modifier = Modifier.size(50.dp)
@@ -208,7 +127,7 @@ fun EmptyNotificationView() {
         Spacer(modifier = Modifier.height(18.dp))
 
         Text(
-            text = "لا يوجد إشعارات حاليًا",
+            text = "No notifications yet",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = RrsGray900
@@ -217,7 +136,7 @@ fun EmptyNotificationView() {
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "عندما تصلك إشعارات حول المبادرات سيتم عرضها هنا",
+            text = "When notifications about initiatives reach you, you will find them here.",
             fontSize = 14.sp,
             color = RrsGray700,
             textAlign = TextAlign.Center,

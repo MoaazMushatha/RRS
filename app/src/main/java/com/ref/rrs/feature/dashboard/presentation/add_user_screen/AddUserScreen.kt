@@ -1,5 +1,6 @@
 package com.ref.rrs.feature.dashboard.presentation.add_user_screen
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,13 +49,13 @@ import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
 import kotlinx.coroutines.launch
 
+@SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
 @Composable
 fun AddUserScreen(
     modifier: Modifier = Modifier,
     onUserAdded: () -> Unit,
     viewModel: AddUserViewModel = hiltViewModel()
 ) {
-
     val userState by viewModel.userState.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
@@ -83,28 +84,10 @@ fun AddUserScreen(
     ) { paddingValues ->
         Surface(modifier = modifier.fillMaxSize(), color = Color(0xFFF6F2EC)) {
             Box(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier
-                        .size(360.dp)
-                        .align(Alignment.TopStart)
-                        .offset(x = (-80).dp, y = (-140).dp)
-                        .shadow(
-                            elevation = 16.dp,
-                            shape = CircleShape,
-                            spotColor = RrsOrangeDark
-                        )
-                        .clip(CircleShape)
-                        .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(RrsOrange, Color.Transparent)
-                            )
-                        )
-                )
-
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(paddingValues)
+//                        .padding(paddingValues)
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = 24.dp)
                         .padding(top = 16.dp, bottom = 16.dp)

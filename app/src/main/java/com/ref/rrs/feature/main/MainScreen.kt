@@ -31,7 +31,7 @@ import androidx.navigation.compose.rememberNavController
 import com.ref.rrs.feature.dashboard.presentation.DashboardNavHost
 import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
 import com.ref.rrs.feature.initiative.presentation.components.setStatusBarColor
-import com.ref.rrs.feature.notification.NotificationsScreen
+import com.ref.rrs.feature.notifications.notification.NotificationsScreen
 import com.ref.rrs.feature.profile.ProfileScreen
 import com.ref.rrs.ui.theme.RrsOrangeDark
 import kotlinx.coroutines.flow.distinctUntilChanged

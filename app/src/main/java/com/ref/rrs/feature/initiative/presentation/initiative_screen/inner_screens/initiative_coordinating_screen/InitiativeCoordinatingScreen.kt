@@ -42,9 +42,6 @@ import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 
-/**
- * Coordinating screen with action cards: Supplies, Attachments, Transportation, Photographers.
- */
 @Composable
 fun InitiativeCoordinatingScreen(
     modifier: Modifier = Modifier,

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -25,8 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -45,12 +45,6 @@ import com.ref.rrs.ui.theme.RrsGray900
 import com.ref.rrs.ui.theme.RrsOrange
 
 //region TeamMemberCard Composable
-/**
- * TeamMemberCard
- *
- * @param member data of the member wanted to show on the list
- * @param onCall lambda when call icon tapped
- */
 @Composable
 fun TeamMemberCard(
     modifier: Modifier = Modifier,
@@ -80,18 +74,27 @@ fun TeamMemberCard(
                     modifier = Modifier
                         .size(56.dp)
                         .clip(CircleShape)
-                        .shadow(6.dp, CircleShape)
-                        .background(Color.White),
+                        .background(RrsOrange.copy(alpha = 0.1f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    AsyncImage(
-                        model = member.imageUrl,
-                        contentDescription = "${member.name} image",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                    )
+                    if(member.imageUrl.isNotBlank()) {
+                        AsyncImage(
+                            model = member.imageUrl,
+                            contentDescription = "${member.name} image",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(56.dp)
+                                .clip(CircleShape)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Person,
+                            contentDescription = "Placeholder image",
+                            tint = RrsOrange,
+                            modifier = Modifier
+                                .size(30.dp)
+                        )
+                    }
                 }
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(

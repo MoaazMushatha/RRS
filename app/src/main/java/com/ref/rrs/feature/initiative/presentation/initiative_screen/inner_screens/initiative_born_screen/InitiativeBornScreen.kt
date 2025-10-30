@@ -96,7 +96,7 @@ fun InitiativeBornScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = dateFormatter.format(sharedState.initiative?.startDate),
+                    text = "${dateFormatter.format(sharedState.initiative?.startDate)} - ${dateFormatter.format(sharedState.initiative?.endDate)}",
                     color = Color.White.copy(alpha = 0.9f),
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -188,7 +188,7 @@ fun InitiativeBornScreen(
                                 name = sharedState.coordinator?.fullName ?: "",
                                 role = Role.Coordinator,
                                 phone = sharedState.coordinator?.phone ?: "",
-                                imageUrl = sharedState.coordinator?.image ?: ""
+                                imageUrl = sharedState.coordinator?.imageUrl ?: ""
                             ),
                             onCall = {
                                 val uri = "tel:${it.phone}".toUri()
@@ -216,7 +216,7 @@ fun InitiativeBornScreen(
                                 name = sharedState.executor?.fullName ?: "",
                                 role = Role.Executor,
                                 phone = sharedState.executor?.phone ?: "",
-                                imageUrl = sharedState.executor?.image ?: ""
+                                imageUrl = sharedState.executor?.imageUrl ?: ""
                             ),
                             onCall = {
                                 val uri = "tel:${it.phone}".toUri()

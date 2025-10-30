@@ -37,6 +37,7 @@ import java.util.Date
 @Composable
 fun SupplyCard(
     supply: Supply,
+    isInitiativeRunning: Boolean,
     isCoordinator: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit
@@ -87,7 +88,7 @@ fun SupplyCard(
 
             Spacer(Modifier.height(8.dp))
 
-            if(isCoordinator) {
+            if(isInitiativeRunning && isCoordinator) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,

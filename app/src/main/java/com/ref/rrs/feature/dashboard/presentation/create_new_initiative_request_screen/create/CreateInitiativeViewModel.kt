@@ -127,7 +127,7 @@ class CreateInitiativeViewModel @Inject constructor(
         val newInitiative = _initiativeState.value
 
         if (!isFormValid(newInitiative)) {
-            onError("يجب تعبئة جميع الحقول بشكل صحيح")
+            onError("All fields need to be filled correctly")
             return
         }
 
@@ -135,7 +135,6 @@ class CreateInitiativeViewModel @Inject constructor(
             _isLoading.value = true
             clearMessages()
 
-            // توليد ID جديد للمبادرات الجديدة
             val initiativeToSave = if (!isEditMode && newInitiative.id.isBlank()) {
                 newInitiative.copy(id = generateInitiativeId())
             } else {
@@ -157,15 +156,15 @@ class CreateInitiativeViewModel @Inject constructor(
                     }
 
                     _successMessage.value =
-                        if (isEditMode) "تم تحديث المبادرة بنجاح"
-                        else "تم إنشاء المبادرة بنجاح"
+                        if (isEditMode) "Initiative updated successfully"
+                        else "Initiative created successfully"
 
                     if (!isEditMode) resetForm()
                     onSuccess()
                 }
 
                 is Resource.Error -> {
-                    val msg = result.message ?: "فشل في حفظ المبادرة"
+                    val msg = result.message
                     _errorMessage.value = msg
                     onError(msg)
                 }
@@ -186,8 +185,6 @@ class CreateInitiativeViewModel @Inject constructor(
 
     private fun checkAndSendNotifications(old: Initiative, new: Initiative) {
         viewModelScope.launch {
-
-
             if (new.id.isBlank()) {
                 Log.e("Notifications", "Initiative ID is empty, cannot send notifications")
                 return@launch
@@ -207,8 +204,6 @@ class CreateInitiativeViewModel @Inject constructor(
 
             if (old.coordinatorId != new.coordinatorId) {
                 if (old.coordinatorId.isNotBlank()) {
-                    // توضيح هيم صغير للدوال الي عملناهم Abood
-                    // إلغاء إشعارات المنسق القديم
                     val revokeResult =
                         notificationRepository.revokeNotificationsForInitiativeAndRole(
                             userId = old.coordinatorId,
@@ -218,7 +213,6 @@ class CreateInitiativeViewModel @Inject constructor(
                         )
                     notificationResults.add(revokeResult)
 
-                    // إرسال إشعار إلغاء للمنسق القديم
                     val cancelNotif = Notification(
                         id = "",
                         initiativeId = new.id,
@@ -240,7 +234,6 @@ class CreateInitiativeViewModel @Inject constructor(
                 }
             }
 
-            // 2) Executor تغيير
             if (old.executorId != new.executorId) {
                 if (old.executorId.isNotBlank()) {
                     val revokeResult =
@@ -320,7 +313,7 @@ class CreateInitiativeViewModel @Inject constructor(
         role: String
     ): Resource<Unit> {
         return try {
-            Log.d("Notifications", "محاولة إرسال إشعار إلى: $userId, الدور: $role")
+            Log.d("Notifications", "Try to send a notification to: $userId, with role: $role")
 
             val notification = Notification(
                 id = "",
@@ -335,11 +328,11 @@ class CreateInitiativeViewModel @Inject constructor(
 
             when (result) {
                 is Resource.Success -> {
-                    Log.d("Notifications", " تم إرسال الإشعار بنجاح إلى: $userId")
+                    Log.d("Notifications", "Notification sent successfully to: $userId")
                 }
 
                 is Resource.Error -> {
-                    Log.e("Notifications", " فشل إرسال الإشعار إلى: $userId - ${result.message}")
+                    Log.e("Notifications", "Failed to send notification to: $userId - ${result.message}")
                 }
 
                 else -> {}
@@ -347,8 +340,8 @@ class CreateInitiativeViewModel @Inject constructor(
 
             result
         } catch (e: Exception) {
-            Log.e("Notifications", " خطأ غير متوقع في إرسال الإشعار: ${e.message}")
-            Resource.Error(e.message ?: "خطأ غير متوقع")
+            Log.e("Notifications", "Unexpected failure to send a notification: ${e.message}")
+            Resource.Error(e.message ?: "Unexpected failure")
         }
     }
 
@@ -356,8 +349,6 @@ class CreateInitiativeViewModel @Inject constructor(
     fun isFormValid(i: Initiative): Boolean {
         return i.title.isNotBlank() &&
                 i.description.isNotBlank() &&
-                i.startDate != null &&
-                i.endDate != null &&
                 i.coordinatorId.isNotBlank() &&
                 i.executorId.isNotBlank() &&
                 !i.endDate.before(i.startDate)

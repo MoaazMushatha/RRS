@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-
 data class ProfileUiState(
     val user: User? = null,
     val currentImageUri: Uri? = null,
@@ -27,7 +26,6 @@ data class ProfileUiState(
     val passwordVisible: Boolean = false,
     val originalUser: User? = null
 )
-
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
@@ -63,7 +61,7 @@ class ProfileViewModel @Inject constructor(
                         it.copy(
                             user = result.data,
                             isLoading = false,
-                            currentImageUri = result.data.imageUrl.let(Uri::parse)
+//                            currentImageUri = result.data.imageUrl.let(Uri::parse)
                         )
                     }
                 }
@@ -115,9 +113,7 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun saveProfile() {
-        if (!validateUserData(_uiState.value.user)) {
-            return
-        }
+        if (!validateUserData(_uiState.value.user)) return
 
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
