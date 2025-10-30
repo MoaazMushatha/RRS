@@ -16,23 +16,20 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-
 data class ProfileUiState(
-    val user: User = User(),
+    val user: User? = null,
     val currentImageUri: Uri? = null,
     val isEditing: Boolean = false,
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
     val saveSuccess: Boolean = false,
     val passwordVisible: Boolean = false,
-    val originalUser: User = User(),
+    val originalUser: User? = null
 )
-
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val repository: ProfileRepository,
-    private val auth: FirebaseAuth,
     private val sharedPrefsRepository: SharedPrefsRepository
 ) : ViewModel() {
 
@@ -40,8 +37,7 @@ class ProfileViewModel @Inject constructor(
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
     private val currentUserId: String?
-
-    get() = auth.currentUser?.uid
+        get() = sharedPrefsRepository.getCurrentUserId()
 
     init {
         fetchUserProfile()
@@ -49,11 +45,11 @@ class ProfileViewModel @Inject constructor(
 
 
     fun fetchUserProfile() {
-        val uid = currentUserId ?: return
+        currentUserId ?: return
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            when (val result = repository.getUserProfile(uid)) {
+            when (val result = repository.getUserProfile(currentUserId!!)) {
                 is Resource.Success -> {
                     Log.d("ProfileVM", " User data loaded: ${result.data.fullName}")
                     Log.d("ProfileVM", " Email: ${result.data.email}")
@@ -63,41 +59,45 @@ class ProfileViewModel @Inject constructor(
 
                     _uiState.update {
                         it.copy(
-                            user = result.data!!,
+                            user = result.data,
                             isLoading = false,
-                            currentImageUri = result.data.profileImageUrl?.let(Uri::parse)
+//                            currentImageUri = result.data.imageUrl.let(Uri::parse)
                         )
                     }
                 }
+
                 is Resource.Error -> {
                     Log.e("ProfileVM", " Error: ${result.exception}")
                     _uiState.update {
                         it.copy(isLoading = false, errorMessage = result.exception.toString())
                     }
                 }
+
                 else -> {}
             }
         }
     }
 
     fun updateField(field: String, value: String) {
-        _uiState.update { state ->
-            val user = when (field) {
-                "fullName" -> state.user.copy(fullName = value)
-                "email" -> state.user.copy(email = value)
-                "phone" -> state.user.copy(phone = value)
-                "phoneAlt" -> state.user.copy(phoneAlt = value)
-                "address" -> state.user.copy(address = value)
-                else -> state.user
+        _uiState.value.user?.let { user ->
+            _uiState.update { state ->
+                val user = when (field) {
+                    "fullName" -> user.copy(fullName = value)
+                    "email" -> user.copy(email = value)
+                    "phone" -> user.copy(phone = value)
+                    "phoneAlt" -> user.copy(phoneAlt = value)
+                    "address" -> user.copy(address = value)
+                    else -> user
+                }
+                state.copy(user = user)
             }
-            state.copy(user = user)
         }
     }
 
     fun setEditing(isEditing: Boolean) {
         _uiState.update { state ->
             if (isEditing) {
-                state.copy(isEditing = true, originalUser = state.user.copy())
+                state.copy(isEditing = true, originalUser = state.user!!.copy())
             } else {
                 state.copy(isEditing = false)
             }
@@ -113,24 +113,17 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun saveProfile() {
-
-
-        val uid = currentUserId ?: return
-
-
-        if (!validateUserData(_uiState.value.user)) {
-            return
-        }
+        if (!validateUserData(_uiState.value.user)) return
 
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         viewModelScope.launch {
-            var imageUrl = _uiState.value.user.profileImageUrl
+            var imageUrl = _uiState.value.user!!.imageUrl
             val selectedUri = _uiState.value.currentImageUri
 
             // Upload new image if changed
             if (selectedUri != null && selectedUri.toString() != imageUrl) {
-                when (val uploadResult = repository.uploadProfilePicture(selectedUri, uid)) {
+                when (val uploadResult = repository.uploadProfilePicture(selectedUri, currentUserId!!)) {
                     is Resource.Success -> imageUrl = uploadResult.data
                     is Resource.Error -> {
                         _uiState.update {
@@ -146,7 +139,7 @@ class ProfileViewModel @Inject constructor(
                 }
             }
 
-            val updatedUser = _uiState.value.user.copy(profileImageUrl = imageUrl)
+            val updatedUser = _uiState.value.user!!.copy(imageUrl = imageUrl)
             when (val result = repository.updateUserProfile(updatedUser)) {
                 is Resource.Success -> _uiState.update {
                     it.copy(isLoading = false, isEditing = false, saveSuccess = true)
@@ -171,25 +164,27 @@ class ProfileViewModel @Inject constructor(
         _uiState.update { it.copy(errorMessage = null, saveSuccess = false) }
     }
 
-    private fun validateUserData(user: User): Boolean {
-        return when {
-            user.fullName.isBlank() -> {
-                _uiState.update { it.copy(errorMessage = "Full name is required") }
-                false
-            }
+    private fun validateUserData(user: User?): Boolean {
+        return user?.let { user ->
+            when {
+                user.fullName.isBlank() -> {
+                    _uiState.update { it.copy(errorMessage = "Full name is required") }
+                    false
+                }
 
-            user.email.isBlank() -> {
-                _uiState.update { it.copy(errorMessage = "Email is required") }
-                false
-            }
+                user.email.isBlank() -> {
+                    _uiState.update { it.copy(errorMessage = "Email is required") }
+                    false
+                }
 
-            !Patterns.EMAIL_ADDRESS.matcher(user.email).matches() -> {
-                _uiState.update { it.copy(errorMessage = "Invalid email format") }
-                false
-            }
+                !Patterns.EMAIL_ADDRESS.matcher(user.email).matches() -> {
+                    _uiState.update { it.copy(errorMessage = "Invalid email format") }
+                    false
+                }
 
-            else -> true
-        }
+                else -> true
+            }
+        } ?: false
     }
 
     fun resetToOriginal() {

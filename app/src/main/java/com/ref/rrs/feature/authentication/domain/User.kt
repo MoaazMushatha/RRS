@@ -1,19 +1,18 @@
 package com.ref.rrs.feature.authentication.domain
 
 data class User(
-    val uid: String = "",
-    val fullName: String = "",
-    val role: UserRole = UserRole.EXECUTER,
-    val address: String = "",
-    val phone: String = "",
-    val phoneAlt: String = "",
-    val email: String = "",
-    val password: String = "",
-    val isActive: Boolean = true
+    val fullName: String,
+    val role: UserRole,
+    val address: String,
+    val phone: String,
+    val phoneAlt: String,
+    val email: String,
+    val password: String,
+    val isActive: Boolean
 )
 
 enum class UserRole {
     ADMIN,
     COORDINATOR,
-    EXECUTER
+    EXECUTOR
 }

@@ -5,7 +5,7 @@ import com.ref.rrs.feature.initiative.domain.model.Media
 import com.ref.rrs.feature.initiative.domain.model.Role
 
 data class MediaAttachmentsScreenState(
-    val currentUserRole: Role? = null,
+    val currentUserId: String = "",
     val items: List<Media> = emptyList(),
     val viewerItemIndex: Int? = null,
     val mediaUri: Uri? = null,

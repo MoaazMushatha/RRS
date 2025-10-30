@@ -1,6 +1,5 @@
 package com.ref.rrs.feature.dashboard.presentation.add_user_screen.components
 
-
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,24 +8,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Email
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material.icons.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.SupervisedUserCircle
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -51,8 +44,6 @@ import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
 import androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon as DropdownTrailingIcon
 
-
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserForm(
@@ -68,7 +59,6 @@ fun UserForm(
 ) {
     var passwordVisible by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf(false) }
-
 
     val customColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = RrsOrangeDark,
@@ -242,8 +232,7 @@ fun UserForm(
             value = userState.password,
             onValueChange = onPasswordChange,
             label = { Text("Password *") },
-            leadingIcon = { Icon(Icons.Default.KeyboardArrowRight, contentDescription = "Password Leading Icon") },
-
+            leadingIcon = { Icon(Icons.Rounded.Lock, contentDescription = "Password Icon") },
             isError = isPasswordWeak,
             supportingText = if (isPasswordWeak) {
                 { Text("Password must be at least 6 characters.") }
@@ -257,9 +246,9 @@ fun UserForm(
                 IconButton(onClick = { passwordVisible = !passwordVisible }) {
                     Icon(
                         imageVector = if (passwordVisible)
-                            Icons.Default.Favorite
+                            Icons.Rounded.Visibility
                         else
-                            Icons.AutoMirrored.Filled.ArrowForward,
+                            Icons.Rounded.VisibilityOff,
                         contentDescription = if (passwordVisible) "Hide password" else "Show password",
                         tint = RrsOrangeDark
                     )

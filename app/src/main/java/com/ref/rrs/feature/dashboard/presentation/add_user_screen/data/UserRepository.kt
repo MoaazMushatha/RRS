@@ -20,7 +20,6 @@ class UserRepository @Inject constructor(
 
     suspend fun addUser(user: User): Resource<String> {
         return try {
-
             if (isEmailExists(user.email)) {
                 return Resource.Error("Email address is already registered")
             }
@@ -33,7 +32,6 @@ class UserRepository @Inject constructor(
                 .build()
 
             authResult.user?.updateProfile(profileUpdates)?.await()
-
 
             val userData = hashMapOf(
                 "uid" to userId,

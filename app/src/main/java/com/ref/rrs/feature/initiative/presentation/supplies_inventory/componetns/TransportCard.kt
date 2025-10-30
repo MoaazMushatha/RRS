@@ -38,6 +38,7 @@ import java.util.Date
 fun TransportCard(
     transport: Transport,
     transportedSupply: Supply,
+    isInitiativeRunning: Boolean,
     isCoordinator: Boolean,
     onEdit: () -> Unit,
     onDelete: () -> Unit
@@ -126,7 +127,7 @@ fun TransportCard(
                     )
                 }
 
-                if(isCoordinator) {
+                if(isInitiativeRunning && isCoordinator) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onClick = onEdit) {
                             Icon(

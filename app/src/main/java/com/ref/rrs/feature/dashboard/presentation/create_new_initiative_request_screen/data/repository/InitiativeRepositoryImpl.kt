@@ -34,20 +34,20 @@ class InitiativeRepositoryImpl @Inject constructor(
                 "title" to initiative.title,
                 "description" to initiative.description,
                 "category" to initiative.category.name,
-                "startDate" to Timestamp(initiative.startDate ?: Date()),
-                "endDate" to Timestamp(initiative.endDate ?: Date()),
+                "startDate" to Timestamp(initiative.startDate),
+                "endDate" to Timestamp(initiative.endDate),
                 "coordinatorId" to initiative.coordinatorId,
                 "executorId" to initiative.executorId,
                 "createdBy" to currentUser?.uid ,
                 "createdAt" to Timestamp(Date()),
-                "status" to initiative.status.name
+//                "status" to initiative.status.name
             )
 
             documentRef.set(initiativeData).await()
 
-            Resource.Success("تم إنشاء المبادرة بنجاح")
+            Resource.Success("Initiative created successfully")
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "فشل في إنشاء المبادرة")
+            Resource.Error(e.message ?: "Failed creating initiative")
         }
     }
 
@@ -62,7 +62,7 @@ class InitiativeRepositoryImpl @Inject constructor(
             }
             Resource.Success(initiatives)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "فشل في جلب المبادرات")
+            Resource.Error(e.message ?: "Failed gathering initiatives")
         }
     }
 
@@ -76,10 +76,10 @@ class InitiativeRepositoryImpl @Inject constructor(
             if (document.exists()) {
                 Resource.Success(document.toInitiative())
             } else {
-                Resource.Error("المبادرة غير موجودة")
+                Resource.Error("Initiative not found")
             }
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "فشل في جلب المبادرة")
+            Resource.Error(e.message ?: "Failed to get the initiative")
         }
     }
 
@@ -89,11 +89,11 @@ class InitiativeRepositoryImpl @Inject constructor(
                 "title" to initiative.title,
                 "description" to initiative.description,
                 "category" to initiative.category.name,
-                "startDate" to Timestamp(initiative.startDate ?: Date()),
-                "endDate" to Timestamp(initiative.endDate ?: Date()),
+                "startDate" to Timestamp(initiative.startDate),
+                "endDate" to Timestamp(initiative.endDate),
                 "coordinatorId" to initiative.coordinatorId,
                 "executorId" to initiative.executorId,
-                "status" to initiative.status.name
+//                "status" to initiative.status.name
             )
 
             firestore.collection("initiatives")
@@ -103,7 +103,7 @@ class InitiativeRepositoryImpl @Inject constructor(
 
             Resource.Success(Unit)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "فشل في تحديث المبادرة")
+            Resource.Error(e.message ?: "Failed updating initiative")
         }
     }
 
@@ -116,7 +116,7 @@ class InitiativeRepositoryImpl @Inject constructor(
 
             Resource.Success(Unit)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "فشل في حذف المبادرة")
+            Resource.Error(e.message ?: "Failed deleting initiative")
         }
     }
 
@@ -132,22 +132,33 @@ class InitiativeRepositoryImpl @Inject constructor(
             }
             Resource.Success(initiatives)
         } catch (e: Exception) {
-            Resource.Error(e.message ?: "فشل في جلب المبادرات")
+            Resource.Error(e.message ?: "Failed gathering initiatives")
         }
     }
 
     private fun com.google.firebase.firestore.DocumentSnapshot.toInitiative(): Initiative {
+        val startDate = getTimestamp("startDate")?.toDate() ?: Date()
+        val endDate = getTimestamp("endDate")?.toDate() ?: Date()
+
         return Initiative(
             id = getString("id") ?: "",
             title = getString("title") ?: "",
             description = getString("description") ?: "",
             category = InitiativeCategory.valueOf(getString("category") ?: "FOOD"),
-            startDate = getTimestamp("startDate")?.toDate(),
-            endDate = getTimestamp("endDate")?.toDate(),
+            startDate = startDate,
+            endDate = endDate,
             coordinatorId = getString("coordinatorId") ?: "",
             executorId = getString("executorId") ?: "",
             createdAt = getTimestamp("createdAt")?.toDate() ?: Date(),
-            status = InitiativeStatus.valueOf(getString("status") ?: "TO_BE_MADE")
+            createdBy = getString("createdBy") ?: "",
+            status = Date().time
+                .let { time ->
+                    when {
+                        time > endDate.time -> InitiativeStatus.Finished
+                        time < startDate.time -> InitiativeStatus.ToBeMade
+                        else -> InitiativeStatus.Running
+                    }
+                }
         )
     }
 }

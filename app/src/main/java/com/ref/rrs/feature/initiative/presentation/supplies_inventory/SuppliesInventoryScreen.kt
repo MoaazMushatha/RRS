@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ref.rrs.R
+import com.ref.rrs.feature.dashboard.domain.model.InitiativeStatus
 import com.ref.rrs.feature.initiative.domain.model.Role
 import com.ref.rrs.feature.initiative.domain.model.TransportStatus
 import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
@@ -189,64 +190,66 @@ fun SuppliesInventoryScreen(
                 )
             },
             floatingActionButton = {
-                when (screenMode) {
-                    ScreenMode.SUPPLIES -> {
-                        if(state.currentUserRole == Role.Coordinator) {
-                            FloatingActionButton(
-                                onClick = {
-                                    viewModel.apply {
-                                        onAction(
-                                            SuppliesInventoryScreenAction.OnEditingSupplyChange(
-                                                null
+                if(sharedState.initiative!!.status == InitiativeStatus.Running.name) {
+                    when (screenMode) {
+                        ScreenMode.SUPPLIES -> {
+                            if (state.currentUserId == sharedState.initiative!!.coordinatorId) {
+                                FloatingActionButton(
+                                    onClick = {
+                                        viewModel.apply {
+                                            onAction(
+                                                SuppliesInventoryScreenAction.OnEditingSupplyChange(
+                                                    null
+                                                )
                                             )
-                                        )
-                                        onAction(
-                                            SuppliesInventoryScreenAction.OnShowAddEditDialogChange(
-                                                true
+                                            onAction(
+                                                SuppliesInventoryScreenAction.OnShowAddEditDialogChange(
+                                                    true
+                                                )
                                             )
-                                        )
-                                    }
-                                },
-                                containerColor = RrsOrange,
-                                contentColor = Color.White
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_add),
-                                    contentDescription = "Add Supply"
-                                )
+                                        }
+                                    },
+                                    containerColor = RrsOrange,
+                                    contentColor = Color.White
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_add),
+                                        contentDescription = "Add Supply"
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    ScreenMode.TRANSPORTS -> {
-                        if(state.currentUserRole == Role.Coordinator) {
-                            FloatingActionButton(
-                                onClick = {
-                                    viewModel.apply {
-                                        onAction(
-                                            SuppliesInventoryScreenAction.OnShowAddEditDialogChange(
-                                                true
+                        ScreenMode.TRANSPORTS -> {
+                            if (state.currentUserId == sharedState.initiative!!.coordinatorId) {
+                                FloatingActionButton(
+                                    onClick = {
+                                        viewModel.apply {
+                                            onAction(
+                                                SuppliesInventoryScreenAction.OnShowAddEditDialogChange(
+                                                    true
+                                                )
                                             )
-                                        )
-                                        onAction(
-                                            SuppliesInventoryScreenAction.OnEditingTransportChange(
-                                                null
+                                            onAction(
+                                                SuppliesInventoryScreenAction.OnEditingTransportChange(
+                                                    null
+                                                )
                                             )
-                                        )
-                                    }
-                                },
-                                containerColor = RrsOrange,
-                                contentColor = Color.White
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_directions_bus),
-                                    contentDescription = "Add Transport"
-                                )
+                                        }
+                                    },
+                                    containerColor = RrsOrange,
+                                    contentColor = Color.White
+                                ) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_directions_bus),
+                                        contentDescription = "Add Transport"
+                                    )
+                                }
                             }
                         }
-                    }
 
-                    ScreenMode.RECEIVING -> { /* no FAB for receiving */
+                        ScreenMode.RECEIVING -> { /* no FAB for receiving */
+                        }
                     }
                 }
             },
@@ -326,13 +329,14 @@ fun SuppliesInventoryScreen(
                 when (screenMode) {
                     ScreenMode.SUPPLIES -> {
                         if (filteredSupplies.isEmpty()) {
-                            EmptyState(message = "No supplies found. Tap + to add.")
+                            EmptyState(message = "No supplies found.${if (sharedState.initiative!!.status == InitiativeStatus.Running.name && state.currentUserId == sharedState.initiative!!.coordinatorId) "  Tap + to add." else ""}")
                         } else {
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 items(filteredSupplies, key = { it.id }) { supply ->
                                     SupplyCard(
                                         supply = supply,
-                                        isCoordinator = state.currentUserRole == Role.Coordinator,
+                                        isInitiativeRunning = sharedState.initiative!!.status == InitiativeStatus.Running.name,
+                                        isCoordinator = state.currentUserId == sharedState.initiative!!.coordinatorId,
                                         onEdit = {
                                             viewModel.apply {
                                                 onAction(
@@ -363,14 +367,15 @@ fun SuppliesInventoryScreen(
 
                     ScreenMode.TRANSPORTS -> {
                         if (filteredTransports.isEmpty()) {
-                            EmptyState(message = "No transports. Tap + to add.")
+                            EmptyState(message = "No transports.${if (sharedState.initiative!!.status == InitiativeStatus.Running.name && state.currentUserId == sharedState.initiative!!.coordinatorId) " Tap + to add." else ""}")
                         } else {
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                                 items(filteredTransports, key = { it.id }) { transport ->
                                     TransportCard(
                                         transport = transport,
                                         transportedSupply = state.supplies.find { it.id == transport.supplyId }!!,
-                                        isCoordinator = state.currentUserRole == Role.Coordinator,
+                                        isInitiativeRunning = sharedState.initiative!!.status == InitiativeStatus.Running.name,
+                                        isCoordinator = state.currentUserId == sharedState.initiative!!.coordinatorId,
                                         onEdit = {
                                             viewModel.apply {
                                                 onAction(
@@ -407,13 +412,16 @@ fun SuppliesInventoryScreen(
                                 items(filteredDeliveries, key = { it.id }) { delivery ->
                                     DeliveryCard(
                                         delivery = delivery,
-                                        isExecutor = state.currentUserRole == Role.Executor,
+                                        isInitiativeRunning = sharedState.initiative!!.status == InitiativeStatus.Running.name,
+                                        isExecutor = state.currentUserId == sharedState.initiative!!.executorId,
                                         onMarkReceived = { id, delivered ->
-                                            viewModel.onAction(SuppliesInventoryScreenAction.OnSupplyDeliveredChange(
-                                                initiativeId = sharedState.initiative?.id!!,
-                                                supplyId = id,
-                                                delivered = delivered
-                                            ))
+                                            viewModel.onAction(
+                                                SuppliesInventoryScreenAction.OnSupplyDeliveredChange(
+                                                    initiativeId = sharedState.initiative?.id!!,
+                                                    supplyId = id,
+                                                    delivered = delivered
+                                                )
+                                            )
                                         }
                                     )
                                 }

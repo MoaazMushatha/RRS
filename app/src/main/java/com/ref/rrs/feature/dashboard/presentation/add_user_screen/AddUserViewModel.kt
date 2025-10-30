@@ -77,11 +77,9 @@ class AddUserViewModel @Inject constructor(
 
         viewModelScope.launch {
             _isLoading.value = true
-
             when (val result = userRepository.addUser(user)) {
-
                 is Resource.Success -> {
-                    Log.d("AddUserViewModel", "User creation succeeded: ${result.data}") // ⭐️ إضافة Log هنا
+                    Log.d("AddUserViewModel", "User creation succeeded: ${result.data}")
                     _userState.value = User()
                     onSuccess()
                 }

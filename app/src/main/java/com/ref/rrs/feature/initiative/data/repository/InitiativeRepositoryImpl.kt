@@ -3,6 +3,7 @@ package com.ref.rrs.feature.initiative.data.repository
 import android.net.Uri
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.storage.FirebaseStorage
+import com.ref.rrs.feature.dashboard.domain.model.InitiativeStatus
 import com.ref.rrs.feature.initiative.domain.model.Entity
 import com.ref.rrs.feature.initiative.domain.model.Initiative
 import com.ref.rrs.feature.initiative.domain.model.Media
@@ -23,6 +24,7 @@ import com.ref.rrs.feature.initiative.domain.repository.TransportId
 import com.ref.rrs.feature.initiative.domain.repository.VolunteerId
 import com.ref.rrs.feature.initiative.domain.repository.VolunteerImageUrl
 import kotlinx.coroutines.tasks.await
+import java.util.Date
 import kotlin.collections.mapOf
 
 class InitiativeRepositoryImpl(
@@ -39,6 +41,9 @@ class InitiativeRepositoryImpl(
         if (!document.exists())
             throw IllegalArgumentException("Initiative of {$initiativeId} not found")
 
+        val startDate = document.getTimestamp("startDate")?.toDate() ?: Date()
+        val endDate = document.getTimestamp("endDate")?.toDate() ?: Date()
+
         return Initiative(
             id = document.id,
             title = document.getString("title")!!,
@@ -47,7 +52,14 @@ class InitiativeRepositoryImpl(
             endDate = document.getDate("endDate")!!.time,
             coordinatorId = document.getString("coordinatorId")!!,
             executorId = document.getString("executorId")!!,
-            status = document.getString("status")!!
+            status = Date().time
+                .let { time ->
+                    when {
+                        time > endDate.time -> InitiativeStatus.Finished.name
+                        time < startDate.time -> InitiativeStatus.ToBeMade.name
+                        else -> InitiativeStatus.Running.name
+                    }
+                }
         )
     }
 

@@ -90,4 +90,7 @@ dependencies {
 
     // extended icons
     implementation(libs.androidx.compose.material.icons.extended)
+
+    // timeago
+    implementation(libs.timeago)
 }

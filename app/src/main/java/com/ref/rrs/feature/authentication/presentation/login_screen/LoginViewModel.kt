@@ -26,12 +26,12 @@ class LoginViewModel @Inject constructor(
     private val _loginSuccess = MutableStateFlow(false)
     val loginSuccess: StateFlow<Boolean> = _loginSuccess.asStateFlow()
 
-    fun login(identifier: String, password: String, rememberMe: Boolean) {
+    fun login(identifier: String, password: String) {
         viewModelScope.launch {
             _isLoading.value = true
             _errorMessage.value = null
 
-            when (val result = authRepository.login(identifier, password, rememberMe)) {
+            when (val result = authRepository.login(identifier, password)) {
                 is Resource.Success -> {
                     Log.d("TAG",result.data.toString())
 

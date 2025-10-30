@@ -5,7 +5,7 @@ import com.ref.rrs.feature.authentication.domain.User
 
 
 interface AuthRepository {
-    suspend fun login(identifier: String, password: String, rememberMe: Boolean): Resource<Unit>
+    suspend fun login(identifier: String, password: String): Resource<Unit>
     suspend fun logout()
     suspend fun getCurrentUser(): User?
     suspend fun isLoggedIn(): Boolean

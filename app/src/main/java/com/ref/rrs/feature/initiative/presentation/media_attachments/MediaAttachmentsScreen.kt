@@ -68,6 +68,7 @@ import com.ref.rrs.ui.theme.RrsGray700
 import com.ref.rrs.ui.theme.RrsOrange
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
+import com.ref.rrs.feature.dashboard.domain.model.InitiativeStatus
 import com.ref.rrs.feature.initiative.domain.model.Role
 
 enum class ScreenMode { ATTACHMENTS, MEDIA_EVIDENCES }
@@ -104,30 +105,35 @@ fun MediaAttachmentsScreen(
             viewModel.apply {
                 onAction(MediaAttachmentsScreenAction.OnMediaUriChange(uri))
 
-                when(mode) {
+                when (mode) {
                     ScreenMode.ATTACHMENTS -> {
-                        onAction(MediaAttachmentsScreenAction.OnAddAttachment(
-                            initiativeId = sharedState.initiative!!.id,
-                            mimeType = extractMimyTypeFromUri(uri, context),
-                            media = Media(
-                                id = "",
-                                type = MediaType.entries[pagerState.currentPage].name,
-                                createdAt = System.currentTimeMillis(),
-                                fileUrl = ""
+                        onAction(
+                            MediaAttachmentsScreenAction.OnAddAttachment(
+                                initiativeId = sharedState.initiative!!.id,
+                                mimeType = extractMimyTypeFromUri(uri, context),
+                                media = Media(
+                                    id = "",
+                                    type = MediaType.entries[pagerState.currentPage].name,
+                                    createdAt = System.currentTimeMillis(),
+                                    fileUrl = ""
+                                )
                             )
-                        ))
+                        )
                     }
+
                     ScreenMode.MEDIA_EVIDENCES -> {
-                        onAction(MediaAttachmentsScreenAction.OnAddMediaEvidence(
-                            initiativeId = sharedState.initiative!!.id,
-                            mimeType = extractMimyTypeFromUri(uri, context),
-                            media = Media(
-                                id = "",
-                                type = MediaType.entries[pagerState.currentPage].name,
-                                createdAt = System.currentTimeMillis(),
-                                fileUrl = ""
+                        onAction(
+                            MediaAttachmentsScreenAction.OnAddMediaEvidence(
+                                initiativeId = sharedState.initiative!!.id,
+                                mimeType = extractMimyTypeFromUri(uri, context),
+                                media = Media(
+                                    id = "",
+                                    type = MediaType.entries[pagerState.currentPage].name,
+                                    createdAt = System.currentTimeMillis(),
+                                    fileUrl = ""
+                                )
                             )
-                        ))
+                        )
                     }
                 }
             }
@@ -139,30 +145,35 @@ fun MediaAttachmentsScreen(
         it?.let { uri ->
             viewModel.apply {
                 onAction(MediaAttachmentsScreenAction.OnMediaUriChange(uri))
-                when(mode) {
+                when (mode) {
                     ScreenMode.ATTACHMENTS -> {
-                        onAction(MediaAttachmentsScreenAction.OnAddAttachment(
-                            initiativeId = sharedState.initiative!!.id,
-                            mimeType = extractMimyTypeFromUri(uri, context),
-                            media = Media(
-                                id = "",
-                                type = MediaType.DOCUMENT.toString(),
-                                createdAt = System.currentTimeMillis(),
-                                fileUrl = ""
+                        onAction(
+                            MediaAttachmentsScreenAction.OnAddAttachment(
+                                initiativeId = sharedState.initiative!!.id,
+                                mimeType = extractMimyTypeFromUri(uri, context),
+                                media = Media(
+                                    id = "",
+                                    type = MediaType.DOCUMENT.toString(),
+                                    createdAt = System.currentTimeMillis(),
+                                    fileUrl = ""
+                                )
                             )
-                        ))
+                        )
                     }
+
                     ScreenMode.MEDIA_EVIDENCES -> {
-                        onAction(MediaAttachmentsScreenAction.OnAddMediaEvidence(
-                            initiativeId = sharedState.initiative!!.id,
-                            mimeType = extractMimyTypeFromUri(uri, context),
-                            media = Media(
-                                id = "",
-                                type = MediaType.DOCUMENT.name,
-                                createdAt = System.currentTimeMillis(),
-                                fileUrl = ""
+                        onAction(
+                            MediaAttachmentsScreenAction.OnAddMediaEvidence(
+                                initiativeId = sharedState.initiative!!.id,
+                                mimeType = extractMimyTypeFromUri(uri, context),
+                                media = Media(
+                                    id = "",
+                                    type = MediaType.DOCUMENT.name,
+                                    createdAt = System.currentTimeMillis(),
+                                    fileUrl = ""
+                                )
                             )
-                        ))
+                        )
                     }
                 }
             }
@@ -224,13 +235,14 @@ fun MediaAttachmentsScreen(
             )
         },
         floatingActionButton = {
-            if(
-                (mode == ScreenMode.ATTACHMENTS && state.currentUserRole == Role.Coordinator)
-                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserRole == Role.Executor)
+            if (
+                sharedState.initiative!!.status == InitiativeStatus.Running.name
+                && ((mode == ScreenMode.ATTACHMENTS && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                        || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserId == sharedState.initiative!!.executorId))
             ) {
                 FloatingActionButton(
                     onClick = {
-                        when(pagerState.currentPage) {
+                        when (pagerState.currentPage) {
                             0 -> {
                                 imageVideoPickerLauncher.launch(
                                     PickVisualMediaRequest.Builder()
@@ -238,6 +250,7 @@ fun MediaAttachmentsScreen(
                                         .build()
                                 )
                             }
+
                             1 -> {
                                 imageVideoPickerLauncher.launch(
                                     PickVisualMediaRequest.Builder()
@@ -245,6 +258,7 @@ fun MediaAttachmentsScreen(
                                         .build()
                                 )
                             }
+
                             2 -> {
                                 documentPickerLauncher.launch(arrayOf("*/*"))
                             }
@@ -259,7 +273,7 @@ fun MediaAttachmentsScreen(
         },
         modifier = modifier.fillMaxSize()
     ) { innerPadding ->
-        if(state.loading) {
+        if (state.loading) {
             Box(
                 modifier
                     .fillMaxSize(),
@@ -330,18 +344,26 @@ fun MediaAttachmentsScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "No photos added yet. Click +\nbutton below to add the first!",
+                                        text = "No photos added yet.${
+                                            if ((mode == ScreenMode.ATTACHMENTS && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                                                || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserId == sharedState.initiative!!.executorId)
+                                            ) " Click +\nbutton below to add the first!" else ""
+                                        }",
                                         textAlign = TextAlign.Center
                                     )
                                 }
-                            } else if(page == 1 && state.items.none { it.type == MediaType.VIDEO.name }) {
+                            } else if (page == 1 && state.items.none { it.type == MediaType.VIDEO.name }) {
                                 Box(
                                     modifier = Modifier
                                         .fillMaxSize(),
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "No videos added yet. Click +\nbutton below to add the first!",
+                                        text = "No videos added yet.${
+                                            if ((mode == ScreenMode.ATTACHMENTS && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                                                || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserId == sharedState.initiative!!.executorId)
+                                            ) " Click +\nbutton below to add the first!" else ""
+                                        }",
                                         textAlign = TextAlign.Center
                                     )
                                 }
@@ -356,7 +378,7 @@ fun MediaAttachmentsScreen(
                                 ) {
                                     items(
                                         items = state.items.filter {
-                                            when(pagerState.currentPage) {
+                                            when (pagerState.currentPage) {
                                                 0 -> it.type == MediaType.PHOTO.name
                                                 1 -> it.type == MediaType.VIDEO.name
                                                 else -> false
@@ -367,8 +389,9 @@ fun MediaAttachmentsScreen(
                                         PhotoVideoCard(
                                             mediaItem = item,
                                             isVideo = MediaType.valueOf(item.type) == MediaType.VIDEO,
-                                            deleteEnabled = (mode == ScreenMode.ATTACHMENTS && state.currentUserRole == Role.Coordinator)
-                                                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserRole == Role.Executor),
+                                            deleteEnabled = sharedState.initiative!!.status == InitiativeStatus.Running.name
+                                                    && ((mode == ScreenMode.ATTACHMENTS && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                                                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserId == sharedState.initiative!!.executorId)),
                                             onClick = { item ->
                                                 viewModel.onAction(
                                                     MediaAttachmentsScreenAction.OnViewerItemIndex(
@@ -411,7 +434,11 @@ fun MediaAttachmentsScreen(
                                     contentAlignment = Alignment.Center
                                 ) {
                                     Text(
-                                        text = "No documents added yet. Click +\nbutton below to add the first!",
+                                        text = "No documents added yet.${
+                                            if ((mode == ScreenMode.ATTACHMENTS && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                                                || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserId == sharedState.initiative!!.executorId)
+                                            ) " Click +\nbutton below to add the first!" else ""
+                                        }",
                                         textAlign = TextAlign.Center
                                     )
                                 }
@@ -428,9 +455,15 @@ fun MediaAttachmentsScreen(
                                     ) { item ->
                                         DocumentCard(
                                             item = item,
-                                            deleteEnabled = (mode == ScreenMode.ATTACHMENTS && state.currentUserRole == Role.Coordinator)
-                                                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserRole == Role.Executor),
-                                            onOpen = { openDocument(url = it.fileUrl, context = context) },
+                                            deleteEnabled = sharedState.initiative!!.status == InitiativeStatus.Running.name
+                                                    && ((mode == ScreenMode.ATTACHMENTS && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                                                    || (mode == ScreenMode.MEDIA_EVIDENCES && state.currentUserId == sharedState.initiative!!.executorId)),
+                                            onOpen = {
+                                                openDocument(
+                                                    url = it.fileUrl,
+                                                    context = context
+                                                )
+                                            },
                                             onDelete = {
                                                 when (mode) {
                                                     ScreenMode.ATTACHMENTS -> {
@@ -465,7 +498,13 @@ fun MediaAttachmentsScreen(
                 val current = state.items[safeIndex]
                 FullScreenMediaViewer(
                     item = current,
-                    onClose = { viewModel.onAction(MediaAttachmentsScreenAction.OnViewerItemIndex(null)) }
+                    onClose = {
+                        viewModel.onAction(
+                            MediaAttachmentsScreenAction.OnViewerItemIndex(
+                                null
+                            )
+                        )
+                    }
                 )
             }
         }

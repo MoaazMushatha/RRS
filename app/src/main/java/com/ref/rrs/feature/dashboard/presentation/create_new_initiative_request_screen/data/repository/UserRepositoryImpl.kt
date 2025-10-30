@@ -10,9 +10,6 @@ import com.ref.rrs.feature.utils.Resource
 import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 
-
-
-
 class UserRepositoryImpl @Inject constructor(
     private val firestore: FirebaseFirestore,
 ) : UserRepository {
@@ -21,7 +18,6 @@ class UserRepositoryImpl @Inject constructor(
         return try {
             val snapshot = firestore.collection("users")
                 .whereEqualTo("role", role.name)
-                .whereEqualTo("isActive", true)
                 .get()
                 .await()
 

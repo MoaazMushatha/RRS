@@ -40,8 +40,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ref.rrs.R
+import com.ref.rrs.feature.dashboard.domain.model.InitiativeStatus
 import com.ref.rrs.feature.initiative.domain.model.Entity
-import com.ref.rrs.feature.initiative.domain.model.Role
 import com.ref.rrs.feature.initiative.presentation.components.setNavigationBarColor
 import com.ref.rrs.feature.initiative.presentation.components.setStatusBarColor
 import com.ref.rrs.feature.initiative.presentation.entity_list.EntityListNavHostViewModel
@@ -71,12 +71,14 @@ private fun <T> EntityListScreen(
     onItemClick: (T) -> Unit,
     onAdd: () -> Unit,
     onBack: () -> Unit,
-    viewModel: EntityListScreenViewModel
+    viewModel: EntityListScreenViewModel,
+    initiativeScreenViewModel: InitiativeScreenViewModel
 ) {
     setStatusBarColor(Color(0xFFF6F2EC))
     setNavigationBarColor(Color(0xFFF6F2EC))
 
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val sharedState by initiativeScreenViewModel.state.collectAsStateWithLifecycle()
 
     var query by remember { mutableStateOf("") }
     val filteredItems by remember(items, state.query) {
@@ -108,8 +110,9 @@ private fun <T> EntityListScreen(
             modifier = modifier.fillMaxSize(),
             floatingActionButton = {
                 if (
-                    (title == "Photographers" && state.currentUserRole == Role.Coordinator)
-                        || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserRole == Role.Executor)
+                    sharedState.initiative!!.status == InitiativeStatus.Running.name
+                    && ((title == "Photographers" && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                            || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserId == sharedState.initiative!!.executorId))
                 ) {
                     FloatingActionButton(onClick = onAdd, containerColor = RrsOrange) {
                         Icon(
@@ -198,9 +201,10 @@ private fun <T> EntityListScreen(
                         items(filteredItems, key = { item -> getItemId(item) }) { item ->
                             EntityItem(
                                 onItemClick = {
-                                    if(
-                                        (title == "Photographers" && state.currentUserRole == Role.Coordinator)
-                                        || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserRole == Role.Executor)
+                                    if (
+                                        sharedState.initiative!!.status == InitiativeStatus.Running.name
+                                        && ((title == "Photographers" && state.currentUserId == sharedState.initiative!!.coordinatorId)
+                                                || ((title == "Beneficiaries" || title == "Volunteers") && state.currentUserId == sharedState.initiative!!.executorId))
                                     ) {
                                         onItemClick(it)
                                     }
@@ -273,7 +277,8 @@ fun PhotographersListScreen(
         onAdd = onAdd,
         modifier = modifier,
         onBack = onBack,
-        viewModel = viewModel
+        viewModel = viewModel,
+        initiativeScreenViewModel = initiativeScreenViewModel
     )
 }
 
@@ -335,7 +340,8 @@ fun BeneficiariesListScreen(
         onAdd = onAdd,
         modifier = modifier,
         onBack = onBack,
-        viewModel = viewModel
+        viewModel = viewModel,
+        initiativeScreenViewModel = initiativeScreenViewModel
     )
 }
 
@@ -397,7 +403,8 @@ fun VolunteersListScreen(
         onAdd = onAdd,
         modifier = modifier,
         onBack = onBack,
-        viewModel = viewModel
+        viewModel = viewModel,
+        initiativeScreenViewModel = initiativeScreenViewModel
     )
 }
 

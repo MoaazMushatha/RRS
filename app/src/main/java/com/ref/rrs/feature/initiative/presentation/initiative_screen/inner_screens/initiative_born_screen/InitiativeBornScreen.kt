@@ -1,7 +1,6 @@
 package com.ref.rrs.feature.initiative.presentation.initiative_screen.inner_screens.initiative_born_screen
 
 import android.content.Intent
-import android.net.Uri
 import android.widget.Toast
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -21,9 +20,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -51,15 +48,8 @@ import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
 import java.text.SimpleDateFormat
 import java.util.Locale
-import androidx.core.net.toUri
 
 //region InitiativeBornScreen Composable
-/**
- * InitiativeBornScreen - a clean, modern screen to display the initiative title + description
- * plus metadata, attachments and primary actions.
- *
- * Replace the sample data with your real domain model when integrating.
- */
 @Composable
 fun InitiativeBornScreen(
     modifier: Modifier = Modifier,
@@ -106,7 +96,7 @@ fun InitiativeBornScreen(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = dateFormatter.format(sharedState.initiative?.startDate),
+                    text = "${dateFormatter.format(sharedState.initiative?.startDate)} - ${dateFormatter.format(sharedState.initiative?.endDate)}",
                     color = Color.White.copy(alpha = 0.9f),
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -198,7 +188,7 @@ fun InitiativeBornScreen(
                                 name = sharedState.coordinator?.fullName ?: "",
                                 role = Role.Coordinator,
                                 phone = sharedState.coordinator?.phone ?: "",
-                                imageUrl = sharedState.coordinator?.image ?: ""
+                                imageUrl = sharedState.coordinator?.imageUrl ?: ""
                             ),
                             onCall = {
                                 val uri = "tel:${it.phone}".toUri()
@@ -226,7 +216,7 @@ fun InitiativeBornScreen(
                                 name = sharedState.executor?.fullName ?: "",
                                 role = Role.Executor,
                                 phone = sharedState.executor?.phone ?: "",
-                                imageUrl = sharedState.executor?.image ?: ""
+                                imageUrl = sharedState.executor?.imageUrl ?: ""
                             ),
                             onCall = {
                                 val uri = "tel:${it.phone}".toUri()

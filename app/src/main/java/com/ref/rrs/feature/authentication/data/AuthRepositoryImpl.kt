@@ -14,17 +14,18 @@ import kotlinx.coroutines.tasks.await
 import javax.inject.Inject
 import javax.inject.Singleton
 import androidx.core.content.edit
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
 
 @Singleton
 class AuthRepositoryImpl(
-    private val firebaseAuth: FirebaseAuth,
+    private val firestore: FirebaseFirestore,
     private val app: Application
 ) : AuthRepository {
 
     override suspend fun login(
         identifier: String,
-        password: String,
-        rememberMe: Boolean
+        password: String
     ): Resource<Unit> {
         return try {
             val isEmail = identifier.contains("@")
@@ -33,18 +34,19 @@ class AuthRepositoryImpl(
             } else {
                 getUserEmailByPhone(identifier) ?: return Resource.Error("User not found")
             }
-            val authResult = firebaseAuth.signInWithEmailAndPassword(userEmail, password).await()
-            if (authResult.user != null) {
+            val userIds = firestore.collection("users")
+                .whereEqualTo("email", userEmail)
+                .limit(1)
+                .get()
+                .await()
+            if(userIds.isEmpty) {
+                Resource.Error("Login failed")
+            } else {
                 app.getSharedPreferences("prefs", Context.MODE_PRIVATE)
                     .edit {
-                        putString("currentUserId", authResult.user!!.uid)
-                        if (rememberMe) {
-                            putBoolean("remember_me", true)
-                        }
+                        putString("currentUserId", userIds.documents[0].id)
                     }
                 Resource.Success(Unit)
-            } else {
-                Resource.Error("Login failed")
             }
         } catch (e: Exception) {
             Resource.Error(e.message ?: "Login failed")
@@ -64,26 +66,30 @@ class AuthRepositoryImpl(
             } else {
                 null
             }
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             null
         }
     }
 
     override suspend fun logout() {
-        firebaseAuth.signOut()
         app.getSharedPreferences("prefs", Context.MODE_PRIVATE)
             .edit {
-                putBoolean(
-                    "remember_me",
-                    false
-                )
+                remove("currentUserId")
             }
     }
 
     override suspend fun getCurrentUser(): User? {
-        return firebaseAuth.currentUser?.let { firebaseUser ->
-            getUserById(firebaseUser.uid)
-        }
+        app.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+            .getString("currentUserId", "")?.let { id ->
+                if(id.isNotBlank()) {
+                    return firestore.collection("users")
+                        .document(id)
+                        .get()
+                        .await()
+                        .toUser()
+                }
+            }
+        return null
     }
 
     private suspend fun getUserById(userId: String): User? {
@@ -105,19 +111,23 @@ class AuthRepositoryImpl(
 
     private fun DocumentSnapshot.toUser(): User {
         return User(
-            uid = getString("uid") ?: "",
-            fullName = getString("fullName") ?: "",
-            role = UserRole.valueOf(getString("role") ?: "EXECUTER"),
-            address = getString("address") ?: "",
-            phone = getString("phone") ?: "",
-            phoneAlt = getString("phoneAlt") ?: "",
-            email = getString("email") ?: "",
-            password = "",
-            isActive = getBoolean("isActive") ?: true
+            fullName = getString("fullName")!!,
+            role = UserRole.valueOf(getString("role")!!),
+            address = getString("address")!!,
+            phone = getString("phone")!!,
+            phoneAlt = getString("phoneAlt")!!,
+            email = getString("email")!!,
+            password = getString("password")!!,
+            isActive = getBoolean("isActive")!!
         )
     }
 
     override suspend fun isLoggedIn(): Boolean {
-        return firebaseAuth.currentUser != null && app.getSharedPreferences("prefs", Context.MODE_PRIVATE).getBoolean("remember_me", false)
+        return app.getSharedPreferences("prefs", Context.MODE_PRIVATE)
+            .getString("currentUserId", "")?.let { id ->
+                if(id.isBlank())
+                    false
+                true
+            } ?: false
     }
 }

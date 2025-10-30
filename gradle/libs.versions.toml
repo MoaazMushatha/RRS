@@ -25,6 +25,7 @@ media3Session = "1.8.0"
 navigationCompose = "2.9.5"
 playServicesMaps = "19.2.0"
 composeMaterial = "1.5.4"
+timeago = "4.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -60,6 +61,7 @@ androidx-compose-material = { group = "androidx.wear.compose", name = "compose-m
 androidx-compose-material-icons-extended = { module = "androidx.compose.material:material-icons-extended", version = "1.7.8" }
 androidx-compose-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout", version = "1.9.4" }
 firebase-auth = { group = "com.google.firebase", name = "firebase-auth", version = "24.0.1" }
+timeago = { module = "com.github.marlonlom:timeago", version.ref = "timeago" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

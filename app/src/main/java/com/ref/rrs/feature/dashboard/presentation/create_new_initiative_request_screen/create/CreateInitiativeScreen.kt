@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -40,7 +39,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_screen.components.InitiativeForm
 import com.ref.rrs.ui.theme.RRSTheme
 import com.ref.rrs.ui.theme.RrsGray700
@@ -49,21 +49,18 @@ import com.ref.rrs.ui.theme.RrsOrange
 import com.ref.rrs.ui.theme.RrsOrangeDark
 import kotlinx.coroutines.launch
 
-
 @Composable
 fun CreateInitiativeScreen(
     modifier: Modifier = Modifier,
-    onInitiativeCreated: () -> Unit = {},
-    bottomNavigation: @Composable () -> Unit = {},
+    onInitiativeCreated: () -> Unit,
     viewModel: CreateInitiativeViewModel = hiltViewModel(),
 ) {
-
-    val initiativeState by viewModel.initiativeState.collectAsState()
-    val coordinators by viewModel.coordinators.collectAsState()
-    val executors by viewModel.executors.collectAsState()
-    val isLoading by viewModel.isLoading.collectAsState()
-    val errorMessage by viewModel.errorMessage.collectAsState()
-    val successMessage by viewModel.successMessage.collectAsState()
+    val initiativeState by viewModel.initiativeState.collectAsStateWithLifecycle()
+    val coordinators by viewModel.coordinators.collectAsStateWithLifecycle()
+    val executors by viewModel.executors.collectAsStateWithLifecycle()
+    val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
+    val errorMessage by viewModel.errorMessage.collectAsStateWithLifecycle()
+    val successMessage by viewModel.successMessage.collectAsStateWithLifecycle()
 
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -79,9 +76,6 @@ fun CreateInitiativeScreen(
         if (viewModel.isEditMode) "Update the initiative information below" else "Fill in the initiative information below"
 
     val buttonText = if (viewModel.isEditMode) "Save Changes" else "Create Initiative"
-
-
-
 
     LaunchedEffect(errorMessage) {
         errorMessage?.let { message ->
@@ -103,29 +97,10 @@ fun CreateInitiativeScreen(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = bottomNavigation,
         containerColor = Color(0xFFF6F2EC)
     ) { paddingValues ->
         Surface(modifier = modifier.fillMaxSize(), color = Color(0xFFF6F2EC)) {
             Box(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier
-                        .size(360.dp)
-                        .align(Alignment.TopStart)
-                        .offset(x = (-80).dp, y = (-140).dp)
-                        .shadow(
-                            elevation = 16.dp,
-                            shape = CircleShape,
-                            spotColor = RrsOrangeDark
-                        )
-                        .clip(androidx.compose.foundation.shape.CircleShape)
-                        .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(RrsOrange, Color.Transparent)
-                            )
-                        )
-                )
-
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -224,18 +199,7 @@ fun CreateInitiativeScreen(
 private fun CreateInitiativeScreenPreview() {
     RRSTheme {
         CreateInitiativeScreen(
-            onInitiativeCreated = {},
-            bottomNavigation = {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(56.dp)
-                        .background(Color.White),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Bottom Navigation")
-                }
-            }
+            onInitiativeCreated = {}
         )
     }
 }

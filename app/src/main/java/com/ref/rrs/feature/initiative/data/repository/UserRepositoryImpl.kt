@@ -1,6 +1,5 @@
 package com.ref.rrs.feature.initiative.data.repository
 
-import android.util.Log
 import com.google.firebase.firestore.FirebaseFirestore
 import com.ref.rrs.feature.initiative.domain.model.Role
 import com.ref.rrs.feature.initiative.domain.model.User
@@ -11,6 +10,7 @@ class UserRepositoryImpl(
     private val firestore: FirebaseFirestore
 ) : UserRepository {
 
+    @Throws(IllegalArgumentException::class)
     override suspend fun getUser(id: String): User {
         val document = firestore.collection("users")
             .document(id)
@@ -32,7 +32,7 @@ class UserRepositoryImpl(
                 else -> Role.Executor
             },
             address = document.getString("address")!!,
-            image = document.getString("image") ?: ""
+            imageUrl = document.getString("imageUrl") ?: ""
         )
     }
 }

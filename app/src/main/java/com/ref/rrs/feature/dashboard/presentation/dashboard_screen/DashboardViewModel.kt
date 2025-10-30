@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ref.rrs.feature.dashboard.domain.model.Initiative
 import com.ref.rrs.feature.dashboard.presentation.create_new_initiative_request_screen.data.repository.InitiativeRepository
+import com.ref.rrs.feature.initiative.domain.model.Role
+import com.ref.rrs.feature.initiative.domain.repository.UserRepository
+import com.ref.rrs.feature.profile.SharedPrefsRepository
 import com.ref.rrs.feature.utils.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +19,8 @@ import javax.inject.Inject
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val initiativeRepository: InitiativeRepository,
+    sharedPrefsRepository: SharedPrefsRepository,
+    userRepository: UserRepository
 ) : ViewModel() {
 
     private val _initiatives = MutableStateFlow<List<Initiative>>(emptyList())
@@ -27,18 +32,29 @@ class DashboardViewModel @Inject constructor(
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
+    private val _isAdmin = MutableStateFlow(false)
+    val isAdmin = _isAdmin.asStateFlow()
+
     init {
         loadInitiatives()
+        sharedPrefsRepository.getCurrentUserId()
+            .also { id ->
+                if(id.isNotBlank()) {
+                    viewModelScope.launch {
+                        val user = userRepository.getUser(id)
+                        _isAdmin.update { user.role == Role.Admin }
+                    }
+                }
+            }
     }
 
     fun loadInitiatives() {
         viewModelScope.launch {
             _isLoading.value = true
             when (val result = initiativeRepository.getAllInitiatives()) {
-                is Resource.Success -> _initiatives.value = result.data ?: emptyList()
+                is Resource.Success -> _initiatives.value = result.data
                 is Resource.Error -> _errorMessage.value = result.message
                 Resource.Loading -> Unit
-                else -> Unit
             }
             _isLoading.value = false
         }
